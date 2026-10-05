@@ -1,0 +1,67 @@
+{
+  "items": [
+    {
+      "id": "ev-charging",
+      "title": "EV Charging Orchestration Platform",
+      "category": "Đồ án Kỹ thuật Học thuật / Capstone",
+      "description": "Hệ thống phân tán điều phối sạc EV thời gian thực, giám sát dữ liệu đo xa (telemetry) và đặt lịch sạc. Thiết kế kiến trúc hệ thống phân tán gồm 8 dịch vụ với 104 REST endpoints (IAM, Session, Hạ tầng, Thanh toán, Telemetry, Thông báo, Phân tích, và Cổng OCPP). Triển khai cơ chế đặt chỗ đồng thời với PostgreSQL SELECT FOR UPDATE và kiểm tra xung đột khung giờ. Thiết kế RabbitMQ messaging với Transactional Outbox và xác thực idempotency-key. Xây dựng giao diện Next.js/React và tích hợp VNPay, TOTP/MFA, ClickHouse telemetry, Docker Compose, GitHub Actions, và Jest.",
+      "techStack": "React, Next.js, NestJS, TypeScript, PostgreSQL, Redis, RabbitMQ, Docker, Flutter, Jest"
+    },
+    {
+      "id": "studyhub",
+      "title": "StudyHub — Nền tảng Học tập Xã hội Cộng tác",
+      "category": "Dự án Học thuật Full-Stack",
+      "description": "Nền tảng microservices cho các nhóm học tập, chia sẻ tài liệu và trò chuyện thời gian thực. Thiết kế 6 microservices Express.js (auth, user, group, document, chat, notification) phía sau Kong API Gateway, với ứng dụng React 18 SPA gồm 59 components/pages. Triển khai OAuth 2.0 (Google, Facebook, GitHub, LinkedIn), xoay vòng JWT access/refresh token, phân quyền 4 vai trò RBAC, tin nhắn thời gian thực Socket.IO và thông báo RabbitMQ với Transactional Outbox. Áp dụng lưu trữ đa hình với MySQL 8 cho 4 dịch vụ quan hệ và MongoDB 6 cho chat/thông báo, cùng Cloudinary và Docker Compose.",
+      "techStack": "React 18, Vite 7, Node.js, Express.js, MySQL, MongoDB, Socket.IO, RabbitMQ, Kong, Docker, Redux Toolkit, i18next, Cloudinary"
+    },
+    {
+      "id": "customer-debt",
+      "title": "Quản lý thu hồi công nợ",
+      "category": "Quản lý doanh nghiệp",
+      "description": "Hệ thống quản lý nợ khách hàng full-stack số hóa quy trình quản lý khoản phải thu. Xây dựng theo Clean Architecture (các tầng domain, application, infrastructure, presentation) trên Express + Sequelize với PostgreSQL. Tích hợp xác thực JWT, phân quyền dựa trên vai trò, thông báo email qua Nodemailer với Handlebars templates, báo cáo định kỳ qua node-cron, và frontend React + Redux với Tailwind CSS. Triển khai với Docker Compose + Nginx reverse proxy + Certbot SSL.",
+      "techStack": "Express + Node.js + Sequelize ORM, PostgreSQL, React 18 + Redux Toolkit + Vite + Tailwind CSS, JWT + bcrypt + Joi, Nodemailer + Handlebars, node-cron, Docker + Docker Compose + Nginx + Certbot."
+    },
+    {
+      "id": "queens-hill-climbing",
+      "title": "Trực quan hóa N-Queens Hill Climbing",
+      "category": "Trực quan hóa thuật toán",
+      "description": "Trực quan hóa tương tác bài toán N-Queens (4x4 đến 8x8) giải bằng thuật toán Steepest-Ascent Hill Climbing. Xây dựng với React và Framer Motion, có hiệu ứng hoạt ảnh quân hậu bay, bảng nhiệt trị số heuristic, đánh dấu xung đột với gạch chéo đường chéo, đếm cặp tấn công, nhật ký thực thi từng bước và hệ thống ảnh chụp nhanh để phát lại trạng thái thuật toán. Hỗ trợ cả nhập liệu thủ công và nhấp chuột đặt quân với i18n Tiếng Việt/Tiếng Anh.",
+      "techStack": "React 18 + Vite + Tailwind CSS 4, Framer Motion, công cụ Hill Climbing tùy chỉnh (JS thuần), CSS Grid + animations, i18n (EN/VI)."
+    },
+    {
+      "id": "social-network",
+      "title": "Mạng xã hội Capstone",
+      "category": "Mạng xã hội",
+      "description": "Nền tảng mạng xã hội thời gian thực kết nối người dùng qua bài viết, hình ảnh, bạn bè và nhóm. Có bảng tin cuộn vô hạn, hệ thống bạn bè/theo dõi, hồ sơ cá nhân, tạo và tham gia nhóm, nhắn tin thời gian thực với Socket.IO và thông báo. Xây dựng với kiến trúc MERN theo nguyên tắc thiết kế RESTful API.",
+      "techStack": "React + Vite + Tailwind CSS, Node.js + Express, MongoDB + Mongoose, Socket.IO, xác thực JWT."
+    },
+    {
+      "id": "web-video-translator",
+      "title": "Trình dịch video web",
+      "category": "Công cụ web",
+      "description": "Ứng dụng web full-stack phát hiện video nhúng từ bất kỳ trang web nào và dịch sang tiếng Việt với phụ đề tự động và thuyết minh. Kết hợp xử lý video và phiên âm bằng Python với frontend React. Hỗ trợ dịch hàng loạt và đồng bộ phụ đề.",
+      "techStack": "React + Vite + Tailwind CSS, Node.js + Express, Python (xử lý video + phiên âm), REST API."
+    },
+    {
+      "id": "smtp-linux",
+      "title": "Máy chủ thư SMTP Linux",
+      "category": "Kỹ thuật hệ thống",
+      "description": "Triển khai máy chủ SMTP tùy chỉnh trên Linux xây dựng từ đầu bằng thư viện socket chuẩn của Python. Cài đặt giao thức SMTP đầy đủ (HELO, AUTH LOGIN, MAIL FROM, RCPT TO, DATA, QUIT) với xử lý kết nối đồng thời qua threading, xác thực PLAIN/LOGIN, lưu trữ email dạng file (.eml) và ghi nhật ký toàn diện. Được thiết kế như một minh họa giáo dục về quản lý tiến trình cấp thấp, xử lý I/O và giao thức truyền thư.",
+      "techStack": "Python 3 (thư viện chuẩn: socket, threading, base64), Linux, lưu trữ file phẳng (.eml + users.txt)."
+    },
+    {
+      "id": "se-drowsiness-alert",
+      "title": "Cảnh báo buồn ngủ tài xế",
+      "category": "Thị giác máy tính",
+      "description": "Ứng dụng desktop thị giác máy tính giám sát tài xế thời gian thực qua webcam, phát hiện dấu hiệu buồn ngủ hoặc mất tập trung để ngăn ngừa tai nạn. Tính toán Eye Aspect Ratio (EAR) và Mouth Aspect Ratio (MAR) từ 68 điểm mốc khuôn mặt qua dlib, áp dụng Canny edge detection cho phân tích vùng mắt, và kích hoạt cảnh báo âm thanh/hình ảnh khi vượt ngưỡng. Xây dựng với giao diện đa nền tảng Kivy và hỗ trợ chế độ hiệu chỉnh và OpenCV thô.",
+      "techStack": "Python 3, OpenCV, dlib (68 điểm mốc khuôn mặt), NumPy, Pillow, Kivy (GUI), Matplotlib."
+    },
+    {
+      "id": "victor-portfolio",
+      "title": "Victorfolio — Developer Portfolio & Real-Time Web App",
+      "category": "Dự án Cá nhân",
+      "description": "Portfolio tương tác với các tính năng kết nối người xem theo thời gian thực và các thành phần giao diện tái sử dụng. Xây dựng ứng dụng React 19/TypeScript hỗ trợ song ngữ EN/VI và các thành phần Radix UI/Tailwind tái sử dụng. Tích hợp theo dõi hiện diện của khách truy cập và đồng bộ con trỏ chuột từ xa theo thời gian thực qua Socket.IO, kết hợp hiệu ứng tương tác GSAP, Framer Motion, Three.js và triển khai trên Cloudflare Pages.",
+      "techStack": "React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Socket.IO, GSAP, Framer Motion, Three.js, Cloudflare Pages"
+    }
+  ]
+}

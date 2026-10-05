@@ -1,0 +1,12 @@
+{
+  "title": "Nguyễn Văn Thắng (Victor) | Lập trình viên Full-Stack",
+  "description": {
+    "long": "Khám phá portfolio của Nguyễn Văn Thắng (Victor), Lập trình viên Full-Stack tốt nghiệp năm 2026 tại ĐH Giao thông Vận tải TP.HCM. Chuyên sâu về React, Next.js, TypeScript, Node.js, NestJS, PostgreSQL, kiến trúc microservices và hệ thống phân tán trạm sạc EV.",
+    "short": "Portfolio của Nguyễn Văn Thắng (Victor), Lập trình viên Full-Stack chuyên về React, Next.js, Node.js, NestJS và hệ thống phân tán."
+  },
+  "keywords": ["Nguyễn Văn Thắng", "Nguyen Van Thang", "Victor", "Victor-201", "portfolio", "lập trình viên full stack", "phát triển web", "TypeScript", "JavaScript", "React", "Next.js", "Node.js", "NestJS", "Express.js", "PostgreSQL", "RabbitMQ", "Docker", "hệ thống sạc EV", "microservices", "Socket.IO"],
+  "author": "Nguyễn Văn Thắng",
+  "name": "Thắng",
+  "techStackPageTitle": "Kỹ năng & Công nghệ — Nguyễn Văn Thắng",
+  "techStackPageHeading": "Kỹ năng & Công nghệ"
+}

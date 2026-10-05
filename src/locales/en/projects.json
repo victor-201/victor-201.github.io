@@ -1,0 +1,67 @@
+{
+  "items": [
+    {
+      "id": "ev-charging",
+      "title": "EV Charging Orchestration Platform",
+      "category": "Capstone / Academic Engineering Project",
+      "description": "Distributed system for real-time EV charging, telemetry, and slot booking. Architected an 8-service distributed system with 104 REST endpoints across IAM, Session, Infrastructure, Billing, Telemetry, Notification, Analytics, and OCPP Gateway. Implemented concurrent booking with PostgreSQL SELECT FOR UPDATE and time-range conflict checks to prevent overlapping allocation. Designed RabbitMQ messaging with Transactional Outbox and idempotency-key validation for reliable duplicate-event handling. Built Next.js/React interfaces and integrated VNPay, TOTP/MFA, ClickHouse telemetry, Docker Compose, GitHub Actions, and Jest.",
+      "techStack": "React, Next.js, NestJS, TypeScript, PostgreSQL, Redis, RabbitMQ, Docker, Flutter, Jest"
+    },
+    {
+      "id": "studyhub",
+      "title": "StudyHub — Collaborative Social Learning Platform",
+      "category": "Full-Stack Academic Project",
+      "description": "Microservices platform for study groups, document sharing, and real-time chat. Architected 6 Express.js microservices for auth, user, group, document, chat, and notification behind Kong API Gateway, with a React 18 SPA of 59 components/pages. Implemented OAuth 2.0 (Google, Facebook, GitHub, LinkedIn), JWT access/refresh rotation, 4-role RBAC, Socket.IO messaging, and RabbitMQ notifications with Transactional Outbox. Applied polyglot persistence with MySQL 8 for four relational services and MongoDB 6 for chat/notifications, with Cloudinary storage and Docker Compose.",
+      "techStack": "React 18, Vite 7, Node.js, Express.js, MySQL, MongoDB, Socket.IO, RabbitMQ, Kong, Docker, Redux Toolkit, i18next, Cloudinary"
+    },
+    {
+      "id": "customer-debt",
+      "title": "Accounts Receivable Management",
+      "category": "Business Management",
+      "description": "A full-stack customer debt management system for digitizing the Accounts Receivable process. Built with Clean Architecture (domain, application, infrastructure, presentation layers) on Express + Sequelize with PostgreSQL. Features JWT authentication, role-based access, email notifications via Nodemailer with Handlebars templates, scheduled reports via node-cron, and a React + Redux frontend with Tailwind CSS. Deployed with Docker Compose + Nginx reverse proxy + Certbot SSL.",
+      "techStack": "Express + Node.js + Sequelize ORM, PostgreSQL, React 18 + Redux Toolkit + Vite + Tailwind CSS, JWT + bcrypt + Joi, Nodemailer + Handlebars, node-cron, Docker + Docker Compose + Nginx + Certbot."
+    },
+    {
+      "id": "queens-hill-climbing",
+      "title": "N-Queens Hill Climbing Visualizer",
+      "category": "Algorithm Visualization",
+      "description": "An interactive visualization of the N-Queens problem (4x4 to 8x8) solved using the Steepest-Ascent Hill Climbing algorithm. Built with React and Framer Motion, featuring real-time queen arc animations, heuristic heatmap tables, conflict highlighting with diagonal hatches, attack-pair counting, step-by-step execution logs, and a snapshot history system for replaying algorithm states. Supports both manual input and board-click placement modes with Vietnamese/English i18n.",
+      "techStack": "React 18 + Vite + Tailwind CSS 4, Framer Motion, custom Hill Climbing engine (pure JS), CSS Grid + animations, i18n (EN/VI)."
+    },
+    {
+      "id": "social-network",
+      "title": "Capstone Social Network",
+      "category": "Social Network",
+      "description": "A real-time social networking platform connecting users through posts, images, friendships, and group interactions. Features a news feed with infinite scroll, friend/follow system, user profiles, group creation and membership, real-time messaging with Socket.IO, and notifications. Built with the MERN stack following RESTful API design principles.",
+      "techStack": "React + Vite + Tailwind CSS, Node.js + Express, MongoDB + Mongoose, Socket.IO, JWT authentication."
+    },
+    {
+      "id": "web-video-translator",
+      "title": "Web Video Translator",
+      "category": "Full-Stack Web Tool",
+      "description": "A full-stack web application that detects embedded videos from any website and translates them into Vietnamese with auto-generated subtitles and voice-over. Combines Python-based video processing and transcription with a React frontend. Supports batch translation and subtitle synchronization.",
+      "techStack": "React + Vite + Tailwind CSS, Node.js + Express, Python (video processing + transcription), REST API."
+    },
+    {
+      "id": "smtp-linux",
+      "title": "SMTP Linux Mail Server",
+      "category": "System Engineering",
+      "description": "A custom SMTP server implementation on Linux built from scratch using Python's standard library sockets. Implements the full SMTP protocol (HELO, AUTH LOGIN, MAIL FROM, RCPT TO, DATA, QUIT) with concurrent connection handling via threading, PLAIN/LOGIN authentication, file-based email storage (.eml format), and comprehensive logging. Designed as an educational demonstration of low-level process management, I/O handling, and mail transfer protocols.",
+      "techStack": "Python 3 (standard library: socket, threading, base64), Linux, flat-file storage (.eml + users.txt)."
+    },
+    {
+      "id": "se-drowsiness-alert",
+      "title": "Driver Drowsiness Alert",
+      "category": "Computer Vision",
+      "description": "A desktop computer vision application that monitors drivers in real-time using a webcam, detecting signs of drowsiness or distraction to prevent accidents. Computes Eye Aspect Ratio (EAR) and Mouth Aspect Ratio (MAR) from 68-point facial landmarks via dlib, applies Canny edge detection for eye region analysis, and triggers audio/visual alerts when thresholds are exceeded. Built with a Kivy cross-platform GUI and supports calibration and raw OpenCV modes.",
+      "techStack": "Python 3, OpenCV, dlib (68-point facial landmarks), NumPy, Pillow, Kivy (GUI), Matplotlib."
+    },
+    {
+      "id": "victor-portfolio",
+      "title": "Victorfolio — Developer Portfolio & Real-Time Web App",
+      "category": "Personal Project",
+      "description": "Interactive portfolio with real-time visitor features and reusable UI components. Built a React 19/TypeScript application with bilingual EN/VI localization and reusable Radix UI/Tailwind components. Implemented real-time visitor presence and synchronized remote cursor tracking with Socket.IO, plus GSAP, Framer Motion, and Three.js interactions with Cloudflare Pages deployment.",
+      "techStack": "React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Socket.IO, GSAP, Framer Motion, Three.js, Cloudflare Pages"
+    }
+  ]
+}
