@@ -5,9 +5,9 @@
       "title": "Lập trình viên Full-Stack Freelance",
       "company": "Làm việc từ xa / Theo dự án",
       "description": [
-        "Bàn giao các ứng dụng web full-stack cho khách hàng từ phân tích yêu cầu đến các cột mốc hoàn thành trong nhóm lập trình viên.",
-        "Xây dựng giao diện React/TypeScript và REST API với Node.js, Express.js và PostgreSQL, bao gồm mô hình hóa dữ liệu, xác thực và phân quyền JWT.",
-        "Container hóa môi trường bằng Docker và tự động hóa linting/kiểm thử qua GitHub Actions, Jest và Supertest."
+        "Dẫn dắt nhóm bốn lập trình viên thực hiện chongscam.vn từ tiếp nhận yêu cầu, thiết kế hệ thống và giao diện đến triển khai.",
+        "Xây dựng giao diện React/TypeScript và REST API Express.js với PostgreSQL, kiểm tra dữ liệu đầu vào và xác thực JWT.",
+        "Sử dụng Docker và GitHub Actions để đóng gói và tự động hóa quá trình build."
       ]
     },
     {
@@ -15,9 +15,9 @@
       "title": "Cử nhân Công nghệ Thông tin",
       "company": "Trường ĐH Giao thông Vận tải TP.HCM",
       "description": [
-        "Sinh viên năm cuối (2022–2026), GPA: 3.36/4.0, Dự kiến tốt nghiệp: 2026.",
-        "Thiết kế kiến trúc hệ thống phân tán điều phối trạm sạc EV gồm 8 dịch vụ với 104 endpoints (NestJS, PostgreSQL, RabbitMQ, ClickHouse).",
-        "Xây dựng nền tảng học tập microservices StudyHub gồm 6 dịch vụ Express, Kong API Gateway, MySQL, MongoDB và Socket.IO."
+        "Tốt nghiệp năm 2026, GPA 3.36/4.0, xếp loại Khá.",
+        "Tham gia nền tảng điều phối sạc EV gồm 8 dịch vụ và hơn 120 REST endpoint.",
+        "Tham gia StudyHub gồm 6 dịch vụ Express, Kong API Gateway, MySQL, MongoDB và Socket.IO."
       ]
     }
   ]

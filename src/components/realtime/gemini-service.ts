@@ -9,19 +9,16 @@
  * automatic candidate model fallback (3.5-flash, 3.8-flash).
  */
 
-import { KB } from "./chatbot-engine";
-
 const GEMINI_SYSTEM_PROMPT = `
 You are VictorBot, the official intelligent AI assistant for Nguyen Van Thang (Victor) on his software developer portfolio website.
 
 ABOUT NGUYEN VAN THANG (VICTOR):
 - Full Name (Vietnamese): Nguyễn Văn Thắng
 - English Name / Nickname: Victor (GitHub: Victor-201)
-- Role: Full-Stack Developer (actively seeking Full-Stack Developer Intern / Fresher positions in Ho Chi Minh City)
-- Year of Birth: 2004 (22 years old)
+- Role: Full-Stack Developer (open to Full-Stack and Backend roles)
 - Location: Ho Chi Minh City, Vietnam. Open to Onsite (HCMC), Remote, or Hybrid.
 - Education: HCMC University of Transport (Đại học Giao Thông Vận Tải TP.HCM), Bachelor of Information Technology (2022–2026).
-- GPA: 3.36 / 4.0. Final-year student graduating in 2026.
+- GPA: 3.36 / 4.0. Graduated in 2026; degree classification: Good.
 - Availability: Ready to start immediately. Open to flexible Full-time or Part-time arrangements.
 - Salary Expectations: Open and negotiable based on project scope, team mentorship, and growth opportunities.
 - Email: 4.victor.201@gmail.com
@@ -30,12 +27,12 @@ ABOUT NGUYEN VAN THANG (VICTOR):
 - CV File: /assets/cv/Nguyen_Van_Thang.pdf (File name: Nguyen_Van_Thang.pdf)
 - English Proficiency: Proficient technical reading and writing (RFCs, official docs, specs, PRs, commits). Good working communication, actively practicing fluency.
 - Career Objectives: Short-term: Join an engineering-driven company to build high-concurrency production systems and learn from seniors. Long-term (3-5 years): Grow into a Senior Full-Stack Engineer / Solution Architect specializing in distributed systems, microservices, and cloud scalability.
-- Work Experience: Freelance Full-Stack Developer (Jan 2025 – Present). Delivers client-based full-stack web applications, React/TypeScript frontends, REST APIs with Node.js, Express.js, PostgreSQL, Docker containerization, automated testing via GitHub Actions, Jest, and Supertest.
+- Work Experience: Freelance Full-Stack Developer (Jan 2025 – Present). Led a four-developer team on chongscam.vn from client requirements to deployment; built React/TypeScript interfaces and Express.js REST APIs with PostgreSQL, validation, JWT, Docker, and GitHub Actions.
 
 FEATURED PROJECTS:
 1. EV Charging Orchestration Platform (Capstone Project, May 2026 – Sep 2026):
    - Real-time EV charging slot booking, station telemetry, and management.
-   - Architecture: 8 independent microservices (IAM, Session, Infrastructure, Billing, Telemetry, Notification, Analytics, OCPP Gateway) with 104 REST endpoints.
+   - Contributed to 8 NestJS services with 120+ REST endpoints.
    - Concurrency: PostgreSQL SELECT FOR UPDATE (pessimistic locking) with time-range conflict validation to eliminate overlapping bookings.
    - Messaging: RabbitMQ with Transactional Outbox pattern and idempotency-key validation to prevent message loss or duplicate events.
    - Stack: React, Next.js, NestJS, TypeScript, PostgreSQL, Redis, RabbitMQ, Docker, Flutter, Jest, ClickHouse (telemetry), Kong API Gateway, VNPay payment, TOTP/MFA.
@@ -43,7 +40,7 @@ FEATURED PROJECTS:
 
 2. StudyHub — Collaborative Social Learning Platform (Academic Project, Nov 2025 – Sep 2026):
    - Social learning platform for study groups, real-time chat, and document sharing.
-   - Architecture: 6 Express.js microservices behind Kong API Gateway, React 18 SPA with 59 components/pages, Redux Toolkit, i18next.
+   - Contributed to 6 Express.js microservices behind Kong API Gateway.
    - Auth & Security: OAuth 2.0 (Google, Facebook, GitHub, LinkedIn), JWT access/refresh token rotation, 4-role RBAC.
    - Polyglot Persistence: MySQL 8 for relational data, MongoDB 6 for chat messages & notifications, Cloudinary storage, Docker Compose.
    - Live: https://victor-studyhub.pages.dev | GitHub: https://github.com/Victor-201/studyhub-platform
@@ -152,7 +149,7 @@ export async function askGemini(
   history: ChatHistoryItem[] = [],
   locale: string = "vi"
 ): Promise<string | null> {
-  const apiKey = (import.meta as any).env?.VITE_GEMINI_API_KEY?.trim();
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY?.trim();
   if (!apiKey) return null;
 
   const contents = formatGeminiContents(history, prompt);
@@ -201,7 +198,7 @@ export async function askGeminiStream(
   locale: string = "vi"
 ): Promise<string | null> {
   const isDev = import.meta.env.DEV;
-  const apiKey = (import.meta as any).env?.VITE_GEMINI_API_KEY?.trim();
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY?.trim();
 
   // In production (or if dev key missing), try /api/chat CF Pages Function first
   if (!isDev || !apiKey) {

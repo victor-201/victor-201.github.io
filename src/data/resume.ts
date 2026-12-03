@@ -28,16 +28,16 @@ export const personal = {
   avatar: "/assets/cv/avatar.png",
   initials: "NVT",
 
-  bio: `Final-year Information Technology student graduating in 2026, focused on Full-Stack Web Development. Hands-on experience with React/Next.js, TypeScript, Node.js, NestJS, Express.js, and PostgreSQL, including distributed systems, concurrency, real-time communication, authentication, testing, and Docker. Seeking a Full-Stack Developer Intern/Fresher position.`,
+  bio: `Full-Stack Developer with a degree in Information Technology and experience leading a four-developer team from client requirements to deployment. Backend focus on Node.js, NestJS, PostgreSQL, concurrency control, and event-driven systems, complemented by React, Next.js, and TypeScript.`,
 };
 
 // ─── Education ────────────────────────────────────────────
 export const education = {
-  institution: "HCMC University of Transport",
+  institution: "HCMC University of Transport (UTH)",
   degree: "Bachelor of Information Technology",
   period: "2022–2026",
   gpa: "3.36/4.0",
-  graduationNote: "Expected Graduation: 2026",
+  graduationNote: "Degree Classification: Good",
 };
 
 // ─── Freelance / Independent Work ────────────────────────
@@ -47,9 +47,9 @@ export const freelance = {
   location: "Remote / Project-Based",
 
   bullets: [
-    "Delivered client-based full-stack web applications from requirements through milestones within a developer group.",
-    "Built React/TypeScript interfaces and REST APIs with Node.js, Express.js, and PostgreSQL, including data modeling, validation, and JWT authentication.",
-    "Containerized environments with Docker and automated linting/testing through GitHub Actions, Jest, and Supertest.",
+    "Led a team of four developers on chongscam.vn, a scam-report lookup and transaction intermediary verification platform.",
+    "Worked directly with the client on requirements, system and UI design, and implementation through deployment.",
+    "Built React/TypeScript interfaces and Express.js REST APIs with PostgreSQL, input validation, and JWT authentication; used Docker and GitHub Actions.",
   ],
 };
 
@@ -59,38 +59,36 @@ export const projects = [
     id: "ev-charging",
     period: "May 2026 – Sep 2026",
     title: "EV Charging Orchestration Platform",
-    type: "Capstone / Academic Engineering Project",
+    type: "Capstone Project",
 
     description:
       "Distributed system for real-time EV charging, telemetry, and slot booking.",
 
     bullets: [
-      "Architected an 8-service distributed system with 104 REST endpoints across IAM, Session, Infrastructure, Billing, Telemetry, Notification, Analytics, and OCPP Gateway.",
-      "Implemented concurrent booking with PostgreSQL SELECT FOR UPDATE and time-range conflict checks to prevent overlapping allocation.",
-      "Designed RabbitMQ messaging with Transactional Outbox and idempotency-key validation for reliable duplicate-event handling.",
-      "Built Next.js/React interfaces and integrated VNPay, TOTP/MFA, ClickHouse telemetry, Docker Compose, GitHub Actions, and Jest.",
-      "Exposed services via Kong API Gateway with Redis rate limiting and auto-generated Swagger/OpenAPI docs.",
+      "Contributed to an eight-service NestJS platform with 120+ REST endpoints for reservations, priority queues, charging sessions, and telemetry; integrated VNPay and TOTP/MFA with React/Next.js.",
+      "Implemented PostgreSQL SELECT FOR UPDATE and overlap checks in one transaction to prevent double-booking; unit-tested the locking logic.",
+      "Used RabbitMQ Transactional Outbox and idempotent consumers for reliable event delivery.",
     ],
 
-    tech: "React, Next.js, NestJS, TypeScript, PostgreSQL, Redis, RabbitMQ, Docker, Flutter, Jest",
+    tech: "React, Next.js, NestJS, TypeScript, PostgreSQL, RabbitMQ, VNPay, Jest",
   },
 
   {
     id: "studyhub",
     period: "Nov 2025 – Sep 2026",
     title: "StudyHub — Collaborative Social Learning Platform",
-    type: "Full-Stack Academic Project",
+    type: "Academic Project",
 
     description:
       "Microservices platform for study groups, document sharing, and real-time chat.",
 
     bullets: [
-      "Architected 6 Express.js microservices for auth, user, group, document, chat, and notification behind Kong API Gateway, with a React 18 SPA of 59 components/pages.",
-      "Implemented OAuth 2.0 (Google, Facebook, GitHub, LinkedIn), JWT access/refresh rotation, 4-role RBAC, Socket.IO messaging, and RabbitMQ notifications with Transactional Outbox.",
-      "Applied polyglot persistence with MySQL 8 for four relational services and MongoDB 6 for chat/notifications, with Cloudinary storage and Docker Compose.",
+      "Contributed to six Express.js microservices for authentication, users, groups, documents, chat, and notifications behind Kong API Gateway; used Docker Compose.",
+      "Implemented OAuth 2.0 login with Google, Facebook, GitHub, and LinkedIn; JWT access/refresh tokens and RBAC.",
+      "Used MySQL, MongoDB, Socket.IO chat, and RabbitMQ Transactional Outbox for asynchronous notifications.",
     ],
 
-    tech: "React 18, Vite 7, Node.js, Express.js, MySQL, MongoDB, Socket.IO, RabbitMQ, Kong, Docker, Redux Toolkit, i18next, Cloudinary",
+    tech: "React, Node.js, Express.js, MySQL, MongoDB, Socket.IO, RabbitMQ, Kong, Docker",
   },
 
   {
@@ -103,11 +101,11 @@ export const projects = [
       "Interactive portfolio with real-time visitor features and reusable UI components.",
 
     bullets: [
-      "Built a React 19/TypeScript application with bilingual EN/VI localization and reusable Radix UI/Tailwind components.",
-      "Implemented real-time visitor presence and synchronized remote cursor tracking with Socket.IO, plus GSAP, Framer Motion, and Three.js interactions with Cloudflare Pages deployment.",
+      "Built a bilingual React 19/TypeScript portfolio with reusable Radix UI and Tailwind CSS components.",
+      "Implemented real-time visitor presence and synchronized cursor tracking with Socket.IO; deployed on Cloudflare Pages.",
     ],
 
-    tech: "React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Socket.IO, GSAP, Framer Motion, Three.js, Cloudflare Pages",
+    tech: "React 19, TypeScript, Tailwind CSS, Radix UI, Socket.IO, Cloudflare Pages",
   },
 ];
 
@@ -115,7 +113,7 @@ export const projects = [
 export const skills: { category: string; items: string[] }[] = [
   {
     category: "Languages",
-    items: ["TypeScript", "JavaScript", "Dart", "SQL", "HTML5", "CSS3"],
+    items: ["TypeScript", "JavaScript", "SQL"],
   },
 
   {
@@ -123,11 +121,10 @@ export const skills: { category: string; items: string[] }[] = [
     items: [
       "React",
       "Next.js",
-      "Vite",
+      "Redux Toolkit",
       "Tailwind CSS",
-      "Zustand",
-      "React Router",
-      "TanStack Query",
+      "HTML5",
+      "CSS3",
     ],
   },
 
@@ -138,19 +135,18 @@ export const skills: { category: string; items: string[] }[] = [
       "NestJS",
       "Express.js",
       "REST APIs",
-      "WebSockets",
+      "TypeORM",
       "Socket.IO",
     ],
   },
 
   {
-    category: "Databases",
+    category: "Databases & Caching",
     items: [
       "PostgreSQL",
       "MongoDB",
       "Redis",
-      "ClickHouse",
-      "TypeORM",
+      "MySQL",
     ],
   },
 
@@ -158,11 +154,10 @@ export const skills: { category: string; items: string[] }[] = [
     category: "Architecture & Messaging",
     items: [
       "Microservices",
-      "DDD",
+      "API Gateway",
       "RabbitMQ",
       "Transactional Outbox",
-      "CQRS",
-      "API Gateway",
+      "Pessimistic Locking",
     ],
   },
 
@@ -170,11 +165,10 @@ export const skills: { category: string; items: string[] }[] = [
     category: "DevOps & Testing",
     items: [
       "Docker",
-      "Docker Compose",
       "GitHub Actions",
       "Jest",
       "Supertest",
-      "Integration Testing",
+      "Git",
     ],
   },
 
@@ -185,14 +179,10 @@ export const skills: { category: string; items: string[] }[] = [
       "OAuth 2.0",
       "RBAC",
       "TOTP/MFA",
-      "Pessimistic Locking",
     ],
   },
 
-  {
-    category: "Tools",
-    items: ["Git", "GitHub", "Postman", "VS Code", "Antigravity"],
-  },
+  { category: "Tools", items: ["GitHub", "Postman"] },
 ];
 
 // ─── CV Download ──────────────────────────────────────────
@@ -208,8 +198,8 @@ export const footer = {
 
 // ─── Section Headings ─────────────────────────────────────
 export const sections = {
-  freelance: "Freelance & Independent Work",
-  projects: "Featured Projects",
+  freelance: "Professional Experience",
+  projects: "Selected Projects",
   education: "Education",
   skills: "Technical Skills",
 };

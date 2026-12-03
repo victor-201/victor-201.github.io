@@ -37,7 +37,6 @@ export interface BotMessage {
 export const KB = {
   name: personal.fullName,
   nickname: "Victor",
-  birthYear: 2004,
   role: personal.role,
   email: personal.email,
   location: personal.location,
@@ -76,7 +75,7 @@ export const KB = {
       type: "Capstone / Đồ án Kỹ thuật Công nghệ",
       period: "May 2026 – Sep 2026",
       description:
-        "Hệ thống phân tán quản lý sạc xe điện thời gian thực, giám sát telemetry và đặt trước vị trí sạc với 8 microservices và 104 REST endpoints.",
+        "Nền tảng điều phối sạc xe điện thời gian thực gồm 8 dịch vụ NestJS và hơn 120 REST endpoint.",
       tech: "React, Next.js, NestJS, TypeScript, PostgreSQL, Redis, RabbitMQ, Docker, Flutter, Jest",
       github: "https://github.com/Victor-201/ev-charging-orchestration-platform",
       live: "https://victor-ev-admin.pages.dev",
@@ -545,7 +544,7 @@ const RESPONSES: Record<Intent, () => Omit<BotMessage, "id" | "timestamp">> = {
   ),
 
   age: () => msg(
-    `**Thông tin năm sinh và độ tuổi**\n\n- **Năm sinh:** ${KB.birthYear}\n- **Độ tuổi:** Khoảng 22 tuổi\n- **Tình trạng:** Hiện là sinh viên năm cuối tại ${KB.education.school}, dự kiến tốt nghiệp năm 2026 và đã sẵn sàng tham gia công việc full-time / intern / fresher.`,
+    `Không cung cấp thông tin tuổi hoặc ngày sinh trên portfolio. Về chuyên môn: Victor tốt nghiệp ngành Công nghệ Thông tin tại ${KB.education.school} năm 2026 và làm việc trong lĩnh vực Full-Stack Development.`,
     [
       { label: "Thời gian đi làm", value: "Anh ấy có thể đi làm full-time không?" },
       { label: "Học vấn", value: "Anh ấy học ở đâu?" },
@@ -766,7 +765,7 @@ const RESPONSES: Record<Intent, () => Omit<BotMessage, "id" | "timestamp">> = {
   ),
 
   availability: () => msg(
-    `**Thời gian sẵn sàng làm việc**\n\n- **Trạng thái:** Hiện là sinh viên năm cuối (tốt nghiệp 2026), các môn học đã hoàn tất phần lớn.\n- **Hình thức:** Có thể làm việc **Full-time** hoặc Part-time linh hoạt.\n- **Thời gian bắt đầu:** Sẵn sàng bắt đầu công việc ngay lập tức theo thỏa thuận.\n- **Địa điểm:** Sẵn sàng làm việc onsite tại TP. Hồ Chí Minh hoặc remote/hybrid.`,
+    `**Thời gian sẵn sàng làm việc**\n\n- **Trạng thái:** Đã tốt nghiệp ngành Công nghệ Thông tin năm 2026.\n- **Hình thức:** Có thể trao đổi về Full-time hoặc Part-time.\n- **Thời gian bắt đầu:** Theo thỏa thuận.\n- **Địa điểm:** Có thể trao đổi về onsite tại TP. Hồ Chí Minh hoặc remote/hybrid.`,
     [
       { label: "Liên hệ phỏng vấn", value: "Làm sao để liên hệ với Victor?" },
       { label: "Tải CV", value: "Tôi muốn tải CV" },
@@ -775,7 +774,7 @@ const RESPONSES: Record<Intent, () => Omit<BotMessage, "id" | "timestamp">> = {
   ),
 
   salary: () => msg(
-    `**Mức lương mong muốn**\n\nVictor đang ứng tuyển vị trí Intern / Fresher. Mức đãi ngộ hoàn toàn mở và sẵn sàng thương lượng dựa trên:\n\n- Phạm vi công việc và trách nhiệm\n- Hình thức làm việc (onsite / remote)\n- Môi trường phát triển và cơ hội học hỏi kỹ thuật\n\nĐể trao đổi chi tiết, quý công ty có thể liên hệ trực tiếp qua email: ${KB.email}`,
+    `**Mức lương mong muốn**\n\nMức đãi ngộ có thể trao đổi dựa trên phạm vi công việc, trách nhiệm và hình thức làm việc. Vui lòng dùng biểu mẫu liên hệ trên portfolio để trao đổi thêm.`,
     [
       { label: "Liên hệ phỏng vấn", value: "Làm sao để liên hệ với Victor?" },
       { label: "Tải CV", value: "Tôi muốn tải CV" },
@@ -792,7 +791,7 @@ const RESPONSES: Record<Intent, () => Omit<BotMessage, "id" | "timestamp">> = {
   ),
 
   strengths: () => msg(
-    `**Điểm mạnh nổi bật của Victor**\n\n1. **Kỹ năng thực chiến cao:** Đã tự tay thiết kế và xây dựng hệ thống phân tán 8 microservices với 104 endpoints — hiểu sâu về luồng dữ liệu thay vì chỉ code theo tutorial.\n2. **Full-Stack thực thụ:** Tự tin cả frontend (React, Next.js, TypeScript, animations) lẫn backend (NestJS, Express, PostgreSQL, RabbitMQ, Docker).\n3. **Tư duy kiến trúc & chất lượng mã nguồn:** Áp dụng DDD, Transactional Outbox, Pessimistic Locking và viết automated testing (Jest, Supertest).\n4. **Chủ động và tốc độ tự học:** Nắm bắt công nghệ mới nhanh và áp dụng hiệu quả vào dự án.\n5. **Học vấn tốt:** GPA 3.36/4.0 ngành Công nghệ Thông tin.`,
+    `**Điểm mạnh nổi bật của Victor**\n\n1. **Kinh nghiệm nhóm:** Dẫn dắt nhóm bốn lập trình viên triển khai sản phẩm cho khách hàng.\n2. **Full-Stack:** React, Next.js, TypeScript, NestJS, Express và PostgreSQL.\n3. **Hệ thống phân tán:** Tham gia nền tảng 8 dịch vụ với hơn 120 endpoint; triển khai Transactional Outbox và Pessimistic Locking.\n4. **Học vấn:** Cử nhân Công nghệ Thông tin, GPA 3.36/4.0.`,
     [
       { label: "Điểm cần cải thiện", value: "Điểm yếu của anh ấy là gì?" },
       { label: "Tại sao nên tuyển?", value: "Tại sao nên tuyển Victor?" },
@@ -810,7 +809,7 @@ const RESPONSES: Record<Intent, () => Omit<BotMessage, "id" | "timestamp">> = {
   ),
 
   "why-hire": () => msg(
-    `**Tại sao công ty nên tuyển Victor?**\n\n- **Sẵn sàng đóng góp ngay:** Có thể bắt tay vào xây dựng tính năng ở cả frontend và backend ngay từ ngày đầu, không mất nhiều thời gian đào tạo lại các kiến thức cơ bản.\n- **Hiểu sâu về hệ thống:** Đã có trải nghiệm giải quyết các bài toán khó: concurrency, locking, duplicate events trong message queue, polyglot databases.\n- **Nền tảng vững chắc:** Sinh viên năm cuối Đại học Giao Thông Vận Tải TP.HCM với GPA 3.36/4.0.\n- **Thái độ chuyên nghiệp:** Tinh thần trách nhiệm cao, cầu tiến, ham học hỏi và luôn chủ động lắng nghe phản hồi.`,
+    `**Tại sao công ty nên tuyển Victor?**\n\n- **Kinh nghiệm cộng tác:** Từng dẫn dắt nhóm bốn lập trình viên làm việc cùng khách hàng từ yêu cầu đến triển khai.\n- **Nền tảng kỹ thuật:** Có kinh nghiệm xử lý concurrency, locking và duplicate events trong message queue.\n- **Học vấn:** Tốt nghiệp ngành Công nghệ Thông tin năm 2026, GPA 3.36/4.0.\n- **Thái độ chuyên nghiệp:** Chủ động học hỏi và lắng nghe phản hồi.`,
     [
       { label: "Tải CV", value: "Tôi muốn tải CV của anh ấy" },
       { label: "Liên hệ phỏng vấn", value: "Làm sao để liên hệ với Victor?" },
@@ -846,7 +845,7 @@ const RESPONSES: Record<Intent, () => Omit<BotMessage, "id" | "timestamp">> = {
   ),
 
   help: () => msg(
-    `**VictorBot có thể giải đáp cho bạn các chủ đề:**\n\n- **Giới thiệu chung:** Tên thật, tên tiếng Anh, năm sinh, mục tiêu nghề nghiệp\n- **Học vấn:** Trường đại học, GPA, năm tốt nghiệp\n- **Kinh nghiệm:** Freelance, các hệ thống đã triển khai\n- **Kỹ năng chuyên môn:** Frontend, Backend, Docker, Databases, Microservices, Testing, Security\n- **Dự án:** EV Charging Platform, StudyHub Platform, Victorfolio\n- **Tuyển dụng:** Vị trí tìm kiếm, thời gian đi làm, full-time/part-time, mức lương, địa điểm\n- **Hồ sơ & Liên hệ:** Tải file CV PDF, GitHub, email liên hệ\n\nBạn có thể nhập bất kỳ câu hỏi nào bằng ngôn ngữ tự nhiên.`,
+    `**VictorBot có thể giải đáp cho bạn các chủ đề:**\n\n- **Giới thiệu chung:** Chuyên môn và mục tiêu nghề nghiệp\n- **Học vấn:** Trường đại học, GPA, năm tốt nghiệp\n- **Kinh nghiệm:** Freelance và các hệ thống đã triển khai\n- **Kỹ năng:** Frontend, Backend, Databases, Microservices và Testing\n- **Dự án:** EV Charging Platform, StudyHub Platform, Victorfolio\n- **Hồ sơ:** Tải CV PDF hoặc xem GitHub\n\nBạn có thể hỏi bằng ngôn ngữ tự nhiên.`,
     [
       { label: "Tên tiếng Anh của bạn?", value: "Tên tiếng Anh của bạn là gì?" },
       { label: "Giới thiệu Victor", value: "Bạn có thể giới thiệu về Victor không?" },
@@ -990,7 +989,7 @@ export function processUserMessage(input: string, locale: string = "vi"): BotMes
       id: generateId(),
       role: "bot",
       type: "chips",
-      text: "I am **VictorBot** — official AI assistant for **Nguyen Van Thang (Victor)**.\n\nVictor is a final-year IT student graduating in 2026 from HCMC University of Transport (GPA 3.36/4.0), specialized in React/Next.js, TypeScript, Node.js, NestJS, PostgreSQL, Microservices architecture, and Docker.\n\nFeel free to ask about his projects, technical expertise, interview availability, or download his official resume below.",
+      text: "I am **VictorBot** — AI assistant for **Nguyen Van Thang (Victor)**.\n\nVictor is a Full-Stack Developer with an IT degree (2026) from HCMC University of Transport (GPA 3.36/4.0), focused on React/Next.js, TypeScript, Node.js, NestJS, PostgreSQL, and distributed systems.\n\nFeel free to ask about his projects, technical expertise, or download his latest resume below.",
       chips: [
         { label: "Who is Victor & Goals?", value: "Who is Victor and what are his career goals?" },
         { label: "Featured Microservices Projects?", value: "What are Victor's most impressive projects?" },

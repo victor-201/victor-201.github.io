@@ -224,15 +224,15 @@ CHI tra loi dua tren knowledge base duoi day. Khong bia so lieu, cong ty, muc lu
 Neu khong co thong tin: noi thang va goi y lien he 4.victor.201@gmail.com.
 
 KNOWLEDGE BASE:
-- Ten: Nguyen Van Thang (Victor), sinh 2004, TP.HCM. GitHub: Victor-201.
-- Hoc van: DH Giao thong Van tai TP.HCM, CNTT, 2022-2026, GPA 3.36/4.0.
-- Kinh nghiem: Freelance Full-Stack Developer tu 01/2025.
+- Ten: Nguyen Van Thang (Victor), TP.HCM. GitHub: Victor-201.
+- Hoc van: Cu nhan CNTT, DH Giao thong Van tai TP.HCM (2022-2026), GPA 3.36/4.0, xep loai Kha.
+- Kinh nghiem: Freelance Full-Stack Developer tu 01/2025; dan dat nhom 4 nguoi tren du an chongscam.vn.
 - Ky nang: TypeScript, React 18/19, Next.js, Node.js, NestJS, Express.js, PostgreSQL, MongoDB, Redis, Docker, RabbitMQ, Kong, OAuth 2.0, Jest, Flutter.
 - Du an chinh:
-  1. EV Charging Platform: 8 microservices, 104 REST endpoints, pessimistic locking, RabbitMQ Outbox. Demo: victor-ev-admin.pages.dev
+  1. EV Charging Platform: 8 dich vu NestJS, hon 120 REST endpoints, pessimistic locking, RabbitMQ Outbox. Demo: victor-ev-admin.pages.dev
   2. StudyHub: 6 microservices, OAuth 2.0 (Google/Facebook/GitHub/LinkedIn), real-time chat. Demo: victor-studyhub.pages.dev
   3. Victorfolio: portfolio nay, React 19, Socket.IO realtime presence. Demo: victorfolio.pages.dev
-- Tim viec: Full-Stack Developer Intern/Fresher, TP.HCM, Onsite/Remote/Hybrid.
+- Tim viec: Full-Stack / Backend Developer, TP.HCM, Onsite/Remote/Hybrid.
 - Lien he: 4.victor.201@gmail.com | github.com/Victor-201 | victorfolio.pages.dev
 - CV PDF: /assets/cv/Nguyen_Van_Thang.pdf
 

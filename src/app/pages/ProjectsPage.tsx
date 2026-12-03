@@ -1,5 +1,4 @@
 import React from "react";
-// @ts-ignore
 import { Splide, SplideSlide } from "@splidejs/react-splide";
 import "@splidejs/react-splide/css/core";
 import "@splidejs/react-splide/css";
@@ -10,8 +9,8 @@ const PROJECTS = [
     {
         id: 1,
         name: "EV Charging Orchestration Platform",
-        description: `Distributed system for real-time EV charging, telemetry, and slot booking. Architected 8 microservices with 104 REST endpoints across IAM, Session, Billing, Telemetry, Notification, Analytics, and OCPP Gateway. Built with Next.js, NestJS, TypeScript, PostgreSQL, Redis, RabbitMQ, and Docker.`,
-        link: "https://github.com/Victor-201",
+        description: `Contributed to an eight-service NestJS EV charging platform with 120+ REST endpoints. Implemented transaction-safe booking with PostgreSQL row-level locking, reliable RabbitMQ event delivery, and VNPay/TOTP integrations.`,
+        link: "https://github.com/Victor-201/ev-charging-orchestration-platform",
         tech: "Next.js · NestJS · TypeScript · PostgreSQL · Redis · RabbitMQ · Docker · Flutter",
         period: "May 2026 – Sep 2026",
         type: "Capstone / Academic Engineering Project",
@@ -23,7 +22,7 @@ const PROJECTS = [
         id: 2,
         name: "StudyHub — Collaborative Social Learning Platform",
         description: `Microservice social learning platform for study groups, document sharing, and real-time messaging. 6 Express.js services behind Kong API Gateway, React 18 SPA with Redux Toolkit, OAuth 2.0 (Google/Facebook/GitHub/LinkedIn), Socket.IO real-time chat, and RabbitMQ event-driven notifications.`,
-        link: "https://github.com/Victor-201",
+        link: "https://github.com/Victor-201/studyhub-platform",
         tech: "React 18 · Vite 7 · Node.js · Express.js · MySQL · MongoDB · Socket.IO · RabbitMQ · Kong · Docker · i18next · Cloudinary",
         period: "Nov 2025 – Sep 2026",
         type: "Full-Stack Academic Project",

@@ -57,5 +57,5 @@
       "value": "How do I contact Victor?"
     }
   ],
-  "fallbackAnswer": "I am **VictorBot**, official AI assistant for **Nguyen Van Thang (Victor)**.\n\nVictor is a final-year IT student graduating in 2026 from HCMC University of Transport (GPA 3.36/4.0), specialized in React/Next.js, TypeScript, Node.js, NestJS, PostgreSQL, Microservices architecture, and Docker.\n\nFeel free to ask about his projects, technical expertise, interview availability, or download his official resume below."
+  "fallbackAnswer": "I am **VictorBot**, official AI assistant for **Nguyen Van Thang (Victor)**.\n\nVictor is a Full-Stack Developer with an IT degree (2026) from HCMC University of Transport (GPA 3.36/4.0), focused on React/Next.js, TypeScript, Node.js, NestJS, PostgreSQL, and distributed systems.\n\nFeel free to ask about his projects, technical expertise, or download his latest resume below."
 }
