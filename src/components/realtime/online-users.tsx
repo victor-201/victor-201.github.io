@@ -298,7 +298,6 @@ export const OnlineUsers = () => {
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
   const isAtBottomRef = useRef(true);
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -339,14 +338,17 @@ export const OnlineUsers = () => {
   }, [locale]);
 
   const scrollToBottom = useCallback((smooth = true) => {
-    bottomRef.current?.scrollIntoView({ behavior: smooth ? "smooth" : "instant" });
+    const viewport = chatContainerRef.current?.querySelector<HTMLElement>(
+      "[data-radix-scroll-area-viewport]"
+    );
+    viewport?.scrollTo({ top: viewport.scrollHeight, behavior: smooth ? "smooth" : "instant" });
     setUnreads(0);
     isAtBottomRef.current = true;
     setShowScrollButton(false);
   }, []);
 
   useEffect(() => {
-    if (isAtBottomRef.current) scrollToBottom();
+    if (isAtBottomRef.current) scrollToBottom(false);
     else if (!isOpen) setUnreads((c) => c + 1);
   }, [messages, isOpen, scrollToBottom]);
 
@@ -355,13 +357,14 @@ export const OnlineUsers = () => {
       setUnreads(0);
       setTimeout(() => {
         scrollToBottom(false);
-        inputRef.current?.focus();
+        inputRef.current?.focus({ preventScroll: true });
       }, 80);
     }
   }, [isOpen, scrollToBottom]);
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const el = e.currentTarget;
+    const el = e.target;
+    if (!(el instanceof HTMLElement) || !el.hasAttribute("data-radix-scroll-area-viewport")) return;
     const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
     isAtBottomRef.current = dist < 80;
     setShowScrollButton(dist > 120);
@@ -661,7 +664,7 @@ export const OnlineUsers = () => {
               className={cn(
                 "w-[360px] sm:w-[400px] max-w-[calc(100vw-28px)]",
                 "h-[540px]",
-                "flex flex-col rounded-2xl overflow-hidden",
+                "flex flex-col rounded-2xl overflow-clip",
                 "bg-[#05070e]/96 backdrop-blur-2xl",
                 "border border-white/[0.12]",
                 "shadow-[0_24px_64px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.05),inset_0_1px_0_rgba(255,255,255,0.06)]",
@@ -774,9 +777,9 @@ export const OnlineUsers = () => {
             </div>
 
             {/* Messages */}
-            <div className="relative flex flex-col flex-1 overflow-hidden z-10">
+            <div className="relative flex flex-col flex-1 min-h-0 overflow-hidden z-10">
               <ScrollArea
-                className="flex-1 h-full"
+                className="flex-1 min-h-0"
                 data-lenis-prevent
                 ref={chatContainerRef}
                 type="always"
@@ -799,7 +802,7 @@ export const OnlineUsers = () => {
                   })}
 
                   <AnimatePresence>{isAwaitingFirstToken && <TypingBubble />}</AnimatePresence>
-                  <div ref={bottomRef} className="h-1" />
+                  <div className="h-1" />
                 </div>
               </ScrollArea>
 
@@ -825,7 +828,7 @@ export const OnlineUsers = () => {
             </div>
 
             {/* Input bar */}
-            <div className="relative z-10 p-3 pt-2 bg-black/50 border-t border-white/[0.07] backdrop-blur-md">
+            <div className="relative z-10 shrink-0 p-3 pt-2 bg-black/50 border-t border-white/[0.07] backdrop-blur-md">
               <div className="rounded-xl bg-white/[0.04] border border-white/10 focus-within:border-white/25 focus-within:bg-white/[0.06] transition-all p-1 pl-3.5 flex items-center gap-2">
                 <input
                   ref={inputRef}
@@ -835,7 +838,8 @@ export const OnlineUsers = () => {
                   className="flex-1 bg-transparent border-none outline-none text-sm text-white placeholder:text-zinc-500/70 min-w-0"
                   placeholder={t("chat", "inputPlaceholder")}
                   autoComplete="off"
-                  disabled={isTyping}
+                  readOnly={isTyping}
+                  aria-busy={isTyping}
                 />
                 <Button
                   size="icon"
