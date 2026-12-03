@@ -3,15 +3,15 @@
     {
       "id": "ev-charging",
       "title": "EV Charging Orchestration Platform",
-      "category": "Capstone / Academic Engineering Project",
-      "description": "Distributed system for real-time EV charging, telemetry, and slot booking. Architected an 8-service distributed system with 104 REST endpoints across IAM, Session, Infrastructure, Billing, Telemetry, Notification, Analytics, and OCPP Gateway. Implemented concurrent booking with PostgreSQL SELECT FOR UPDATE and time-range conflict checks to prevent overlapping allocation. Designed RabbitMQ messaging with Transactional Outbox and idempotency-key validation for reliable duplicate-event handling. Built Next.js/React interfaces and integrated VNPay, TOTP/MFA, ClickHouse telemetry, Docker Compose, GitHub Actions, and Jest.",
+      "category": "Capstone Project",
+      "description": "Contributed to an eight-service NestJS platform with 120+ REST endpoints for EV charging reservations, priority queues, sessions, and telemetry. Implemented PostgreSQL SELECT FOR UPDATE and overlap checks in one transaction to prevent double-booking, with unit tests for the locking logic. Used RabbitMQ Transactional Outbox and idempotent consumers for reliable event processing. Integrated VNPay and TOTP/MFA with React/Next.js interfaces.",
       "techStack": "React, Next.js, NestJS, TypeScript, PostgreSQL, Redis, RabbitMQ, Docker, Flutter, Jest"
     },
     {
       "id": "studyhub",
       "title": "StudyHub — Collaborative Social Learning Platform",
-      "category": "Full-Stack Academic Project",
-      "description": "Microservices platform for study groups, document sharing, and real-time chat. Architected 6 Express.js microservices for auth, user, group, document, chat, and notification behind Kong API Gateway, with a React 18 SPA of 59 components/pages. Implemented OAuth 2.0 (Google, Facebook, GitHub, LinkedIn), JWT access/refresh rotation, 4-role RBAC, Socket.IO messaging, and RabbitMQ notifications with Transactional Outbox. Applied polyglot persistence with MySQL 8 for four relational services and MongoDB 6 for chat/notifications, with Cloudinary storage and Docker Compose.",
+      "category": "Academic Project",
+      "description": "Contributed to six Express.js microservices for authentication, users, groups, documents, chat, and notifications behind Kong API Gateway. Implemented OAuth 2.0 login with Google, Facebook, GitHub, and LinkedIn; JWT access/refresh tokens and RBAC. Used MySQL, MongoDB, Socket.IO real-time chat, and RabbitMQ Transactional Outbox for asynchronous notifications, with Docker Compose for local orchestration.",
       "techStack": "React 18, Vite 7, Node.js, Express.js, MySQL, MongoDB, Socket.IO, RabbitMQ, Kong, Docker, Redux Toolkit, i18next, Cloudinary"
     },
     {
@@ -60,7 +60,7 @@
       "id": "victor-portfolio",
       "title": "Victorfolio — Developer Portfolio & Real-Time Web App",
       "category": "Personal Project",
-      "description": "Interactive portfolio with real-time visitor features and reusable UI components. Built a React 19/TypeScript application with bilingual EN/VI localization and reusable Radix UI/Tailwind components. Implemented real-time visitor presence and synchronized remote cursor tracking with Socket.IO, plus GSAP, Framer Motion, and Three.js interactions with Cloudflare Pages deployment.",
+      "description": "Bilingual React 19/TypeScript portfolio with reusable Radix UI and Tailwind CSS components. Implemented real-time visitor presence and synchronized cursor tracking with Socket.IO; deployed on Cloudflare Pages.",
       "techStack": "React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Socket.IO, GSAP, Framer Motion, Three.js, Cloudflare Pages"
     }
   ]

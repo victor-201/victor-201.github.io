@@ -5,9 +5,9 @@
       "title": "Freelance Full-Stack Developer",
       "company": "Remote / Project-Based",
       "description": [
-        "Delivered client-based full-stack web applications from requirements through milestones within a developer group.",
-        "Built React/TypeScript interfaces and REST APIs with Node.js, Express.js, and PostgreSQL, including data modeling, validation, and JWT authentication.",
-        "Containerized environments with Docker and automated linting/testing through GitHub Actions, Jest, and Supertest."
+        "Led a four-developer team on chongscam.vn, from client requirements and system/UI design through deployment.",
+        "Built React/TypeScript interfaces and Express.js REST APIs with PostgreSQL, input validation, and JWT authentication.",
+        "Used Docker and GitHub Actions for packaging and automated builds."
       ]
     },
     {
@@ -15,9 +15,9 @@
       "title": "Bachelor of Information Technology",
       "company": "HCMC University of Transport",
       "description": [
-        "Final-year student (2022–2026) with GPA: 3.36/4.0, Expected Graduation: 2026.",
-        "Architected an 8-service EV Charging Orchestration distributed system with 104 endpoints using NestJS, PostgreSQL, RabbitMQ, and ClickHouse.",
-        "Developed StudyHub, a microservices social learning platform with 6 Express services, Kong Gateway, MySQL, MongoDB, and Socket.IO."
+        "Graduated in 2026 with GPA 3.36/4.0; degree classification: Good.",
+        "Contributed to an eight-service EV Charging Orchestration platform with 120+ REST endpoints.",
+        "Contributed to StudyHub, a social learning platform with six Express services, Kong Gateway, MySQL, MongoDB, and Socket.IO."
       ]
     }
   ]

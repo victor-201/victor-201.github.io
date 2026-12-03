@@ -16,7 +16,6 @@
 import { personal, education, freelance, projects as resumeProjects, skills, cvFile } from './resume';
 import aboutVi from '../locales/vi/about.json';
 import projectsVi from '../locales/vi/projects.json';
-import experienceVi from '../locales/vi/experience.json';
 
 /**
  * Builds the comprehensive plain-text knowledge base for the AI assistant.
@@ -31,7 +30,6 @@ export function buildKnowledgeBaseText(): string {
   lines.push('## 1. Thong tin ca nhan & Gioi thieu');
   lines.push(`- Ho va ten (tieng Viet): ${personal.fullName} (${aboutVi.name})`);
   lines.push('- Nickname / Ten goi: Victor (GitHub: Victor-201)');
-  lines.push('- Nam sinh: 2004');
   lines.push(`- Dia diem: ${personal.location} (San sang Onsite tai TP.HCM, Remote, Hybrid)`);
   lines.push(`- Vai tro hien tai: ${personal.role}`);
   lines.push(`- Trang thai: ${education.graduationNote} — ${aboutVi.available}`);
@@ -103,9 +101,9 @@ export function buildKnowledgeBaseText(): string {
 
   // 6. Career Objective & FAQs
   lines.push('## 6. Dinh huong nghe nghiep & FAQ');
-  lines.push('- Muc tieu ngan han: Gia nhap cong ty san pham/startup cong nghe voi vi tri Intern/Fresher Full-Stack Developer, dong gop vao cac he thong production high-concurrency.');
+  lines.push('- Muc tieu ngan han: Dong gop cho doi ngu phat trien san pham o vi tri Full-Stack Developer, dac biet cac he thong backend va xu ly dong thoi.');
   lines.push('- Muc tieu dai han (3-5 nam): Senior Full-Stack Engineer / Solution Architect ve distributed systems va scalable cloud architecture.');
-  lines.push('- Tim kiem co hoi gi? Vi tri Intern / Fresher Full-Stack Developer tai TP. Ho Chi Minh (Onsite / Hybrid / Remote).');
+  lines.push('- Tim kiem co hoi gi? Vi tri Full-Stack Developer hoac Backend Developer tai TP. Ho Chi Minh (Onsite / Hybrid / Remote).');
   lines.push('- Nhan freelance khong? Co, nhan freelance tu 01/2025. Co the lien he qua email de trao doi scope va deadline.');
   lines.push('- Khi nao co the bat dau? Co the bat dau ngay sau khi thoa thuan.');
   lines.push('- Muc luong mong muon? Thuong luong theo nang luc, che do dao tao va co hoi dong gop.');
