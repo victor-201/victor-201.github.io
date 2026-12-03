@@ -1,10 +1,10 @@
 /**
  * resume.ts — src/data/resume.ts
  * ──────────────────────────────────────────────────────────
- * Source of truth for all CV content.
- * All text is intentionally kept in English (international CV standard).
+ * Source of truth for the public resume content.
+ * All text is intentionally kept in English for the resume.
  *
- * Edit this file to update CV content.
+ * Edit this file to update resume content.
  * The ResumePage component reads from here and never hard-codes text.
  */
 
@@ -28,7 +28,7 @@ export const personal = {
   avatar: "/assets/cv/avatar.png",
   initials: "NVT",
 
-  bio: `Full-Stack Developer with a degree in Information Technology and experience leading a four-developer team from client requirements to deployment. Backend focus on Node.js, NestJS, PostgreSQL, concurrency control, and event-driven systems, complemented by React, Next.js, and TypeScript.`,
+  bio: "Full-Stack Developer with a degree in Information Technology and experience leading a four-developer team from client requirements to product deployment. Strong backend focus on Node.js, NestJS, PostgreSQL, concurrency control, and event-driven systems, complemented by React, Next.js, and TypeScript.",
 };
 
 // ─── Education ────────────────────────────────────────────
@@ -47,9 +47,9 @@ export const freelance = {
   location: "Remote / Project-Based",
 
   bullets: [
-    "Led a team of four developers on chongscam.vn, a scam-report lookup and transaction intermediary verification platform.",
-    "Worked directly with the client on requirements, system and UI design, and implementation through deployment.",
-    "Built React/TypeScript interfaces and Express.js REST APIs with PostgreSQL, input validation, and JWT authentication; used Docker and GitHub Actions.",
+    "Led a team of four developers to deliver a web platform for scam-report lookup and transaction intermediary verification.",
+    "Worked directly with the client to gather requirements, design the system and UI, and coordinate implementation through deployment.",
+    "Built React/TypeScript interfaces and Express.js REST APIs with PostgreSQL data modeling, input validation, and JWT authentication; used Docker and GitHub Actions for packaging and automated builds.",
   ],
 };
 
@@ -65,9 +65,9 @@ export const projects = [
       "Distributed system for real-time EV charging, telemetry, and slot booking.",
 
     bullets: [
-      "Contributed to an eight-service NestJS platform with 120+ REST endpoints for reservations, priority queues, charging sessions, and telemetry; integrated VNPay and TOTP/MFA with React/Next.js.",
-      "Implemented PostgreSQL SELECT FOR UPDATE and overlap checks in one transaction to prevent double-booking; unit-tested the locking logic.",
-      "Used RabbitMQ Transactional Outbox and idempotent consumers for reliable event delivery.",
+      "Contributed to an eight-service NestJS platform with 120+ REST endpoints for EV charging reservations, priority queues, sessions, and telemetry; integrated VNPay payments and TOTP-based MFA with React/Next.js interfaces.",
+      "Implemented PostgreSQL row-level locking (SELECT FOR UPDATE) and overlap checks in a single transaction to prevent double-booking in the reservation flow; unit-tested the locking logic.",
+      "Used the Transactional Outbox pattern with RabbitMQ for reliable event publication and idempotent consumers to tolerate duplicate message deliveries.",
     ],
 
     tech: "React, Next.js, NestJS, TypeScript, PostgreSQL, RabbitMQ, VNPay, Jest",
@@ -83,9 +83,9 @@ export const projects = [
       "Microservices platform for study groups, document sharing, and real-time chat.",
 
     bullets: [
-      "Contributed to six Express.js microservices for authentication, users, groups, documents, chat, and notifications behind Kong API Gateway; used Docker Compose.",
-      "Implemented OAuth 2.0 login with Google, Facebook, GitHub, and LinkedIn; JWT access/refresh tokens and RBAC.",
-      "Used MySQL, MongoDB, Socket.IO chat, and RabbitMQ Transactional Outbox for asynchronous notifications.",
+      "Contributed to six Express.js microservices for authentication, users, study groups, documents, chat, and notifications behind a Kong API Gateway; used Docker Compose for local orchestration.",
+      "Implemented OAuth 2.0 login with four providers (Google, Facebook, GitHub, LinkedIn), JWT access/refresh tokens, and role-based access control (RBAC).",
+      "Used MySQL and MongoDB for service-specific storage, Socket.IO for real-time chat, and RabbitMQ with a Transactional Outbox for asynchronous notifications.",
     ],
 
     tech: "React, Node.js, Express.js, MySQL, MongoDB, Socket.IO, RabbitMQ, Kong, Docker",
@@ -101,8 +101,8 @@ export const projects = [
       "Interactive portfolio with real-time visitor features and reusable UI components.",
 
     bullets: [
-      "Built a bilingual React 19/TypeScript portfolio with reusable Radix UI and Tailwind CSS components.",
-      "Implemented real-time visitor presence and synchronized cursor tracking with Socket.IO; deployed on Cloudflare Pages.",
+      "Built a bilingual (English/Vietnamese) React 19 and TypeScript portfolio with reusable Radix UI and Tailwind CSS components.",
+      "Implemented real-time visitor presence and synchronized cursor tracking with Socket.IO; deployed the frontend on Cloudflare Pages.",
     ],
 
     tech: "React 19, TypeScript, Tailwind CSS, Radix UI, Socket.IO, Cloudflare Pages",
@@ -162,17 +162,6 @@ export const skills: { category: string; items: string[] }[] = [
   },
 
   {
-    category: "DevOps & Testing",
-    items: [
-      "Docker",
-      "GitHub Actions",
-      "Jest",
-      "Supertest",
-      "Git",
-    ],
-  },
-
-  {
     category: "Security",
     items: [
       "JWT",
@@ -182,10 +171,13 @@ export const skills: { category: string; items: string[] }[] = [
     ],
   },
 
-  { category: "Tools", items: ["GitHub", "Postman"] },
+  {
+    category: "DevOps, Testing & Tools",
+    items: ["Docker", "GitHub Actions", "Jest", "Supertest", "Git", "GitHub", "Postman"],
+  },
 ];
 
-// ─── CV Download ──────────────────────────────────────────
+// ─── Resume Download ─────────────────────────────────────
 export const cvFile = {
   path: "/assets/cv/Nguyen_Van_Thang.pdf",
   name: "Nguyen_Van_Thang.pdf",
@@ -204,7 +196,7 @@ export const sections = {
   skills: "Technical Skills",
 };
 
-// ─── Labels inside CV ─────────────────────────────────────
+// ─── Labels inside the resume ────────────────────────────
 export const labels = {
   tech: "Tech:",
 };

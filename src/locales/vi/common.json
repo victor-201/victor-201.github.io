@@ -12,7 +12,7 @@
     "greeting": "Xin chào, tôi là",
     "role": "Lập trình viên Full Stack",
     "description": "Tôi xây dựng các ứng dụng web, công cụ và nền tảng mở rộng.",
-    "downloadResume": "Xem CV",
+    "downloadResume": "Xem Resume",
     "hireMe": "Thuê tôi"
   },
   "footer": {
@@ -79,7 +79,7 @@
   "resume": {
     "pageTitle": "Resume — Nguyễn Văn Thắng",
     "backHome": "Trang chủ",
-    "downloadCV": "Xuất bản PDF",
+    "downloadResume": "Tải Resume (PDF)",
     "statusLabel": "Resume",
     "statusAuthor": "Nguyễn Văn Thắng"
   }

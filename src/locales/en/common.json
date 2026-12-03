@@ -79,7 +79,7 @@
   "resume": {
     "pageTitle": "Resume — Nguyen Van Thang",
     "backHome": "Home",
-    "downloadCV": "Export PDF",
+    "downloadResume": "Download Resume (PDF)",
     "statusLabel": "Resume",
     "statusAuthor": "Nguyen Van Thang"
   }
