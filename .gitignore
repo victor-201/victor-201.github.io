@@ -29,3 +29,6 @@ skill/
 # Environment variables
 .env
 .dev.vars
+
+# Wrangler local state
+.wrangler
