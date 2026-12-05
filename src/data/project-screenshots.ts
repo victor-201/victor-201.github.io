@@ -8,41 +8,52 @@ export type ProjectScreenshotGallery = {
 
 const src = (file: string) => `${EV_CHARGING_SCREENSHOTS_DIR}/${file}`;
 
-/** Mobile app screenshots: map, booking flow, charging session, notifications. */
+/**
+ * Mobile app screenshots, in user-flow order:
+ * directions, station map, profile, booking, deposit payment, wallet,
+ * charging session, notifications.
+ */
 const APP_SCREENSHOTS = [
-  "Picture1.jpg",
-  "Picture2.jpg",
-  "Picture3.jpg",
-  "Picture4.jpg",
-  "Picture4b.jpg",
-  "Picture5.jpg",
-  "Picture6.jpg",
-  "Picture7.png",
+  "app-01-directions.jpg",
+  "app-02-station-map.jpg",
+  "app-03-profile.jpg",
+  "app-04-booking.jpg",
+  "app-05-booking-payment.jpg",
+  "app-06-wallet.jpg",
+  "app-07-charging-session.jpg",
+  "app-08-notifications.png",
 ].map(src);
 
-/** Web admin screenshots: dashboard, stations, sessions, users. */
+/**
+ * Web admin screenshots, in navigation order:
+ * dashboard, stations, sessions, bookings, payments, customers, staff,
+ * incidents, revenue report, station dashboard, station detail.
+ */
 const ADMIN_SCREENSHOTS = [
-  "Picture8.png",
-  "Picture9.png",
-  "Picture10.png",
-  "Picture11.png",
-  "Picture12.png",
-  "Picture13.png",
-  "Picture14.png",
-  "Picture15.png",
-  "Picture16.png",
-  "Picture17.png",
-  "Picture18.png",
+  "admin-01-dashboard.png",
+  "admin-02-stations.png",
+  "admin-03-sessions.png",
+  "admin-04-bookings.png",
+  "admin-05-payments.png",
+  "admin-06-customers.png",
+  "admin-07-staff.png",
+  "admin-08-incidents.png",
+  "admin-09-revenue-report.png",
+  "admin-10-station-dashboard.png",
+  "admin-11-station-detail.png",
 ].map(src);
 
-/** Kiosk screenshots: welcome, charging, payment. */
+/**
+ * Kiosk screenshots, in kiosk flow order:
+ * welcome, scan QR, maintenance, offline, charging, payment complete.
+ */
 const KIOSK_SCREENSHOTS = [
-  "Picture19.png",
-  "Picture20.png",
-  "Picture21.png",
-  "Picture22.png",
-  "Picture23.png",
-  "Picture24.png",
+  "kiosk-01-welcome.png",
+  "kiosk-02-scan-qr.png",
+  "kiosk-03-maintenance.png",
+  "kiosk-04-offline.png",
+  "kiosk-05-charging.png",
+  "kiosk-06-payment-complete.png",
 ].map(src);
 
 /** All screenshots of the EV Charging Orchestration Platform. */
