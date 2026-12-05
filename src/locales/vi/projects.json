@@ -1,5 +1,10 @@
 {
   "screenshots": "Ảnh chụp màn hình",
+  "gallery": {
+    "admin": "Web quản trị",
+    "kiosk": "Kiosk",
+    "app": "Ứng dụng di động"
+  },
   "items": [
     {
       "id": "ev-charging",

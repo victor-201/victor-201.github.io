@@ -140,7 +140,7 @@ export const ModalBody = ({
             }}
           >
             <CloseIcon />
-            <ScrollArea className="h-[80dvh] w-full rounded-md border">
+            <ScrollArea className="h-[80dvh] w-full rounded-md border" data-lenis-prevent>
               {children}
             </ScrollArea>
           </motion.div>
@@ -159,7 +159,7 @@ export const ModalContent = ({
   className?: string;
 }) => {
   return (
-    <div className={cn("flex flex-col flex-1 p-3 md:p-10", className)}>
+    <div className={cn("flex w-full min-w-0 max-w-full flex-col flex-1 p-3 md:p-10", className)}>
       {children}
     </div>
   );

@@ -1,5 +1,10 @@
 {
   "screenshots": "Screenshots",
+  "gallery": {
+    "admin": "Web admin",
+    "kiosk": "Kiosk",
+    "app": "Mobile app"
+  },
   "items": [
     {
       "id": "ev-charging",
