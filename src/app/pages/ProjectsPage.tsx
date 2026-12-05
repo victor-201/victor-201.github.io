@@ -4,6 +4,7 @@ import "@splidejs/react-splide/css/core";
 import "@splidejs/react-splide/css";
 import { SEO } from "@/infra/SEO";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
+import { EV_CHARGING_SCREENSHOTS } from "@/data/project-screenshots";
 
 const PROJECTS = [
     {
@@ -14,9 +15,7 @@ const PROJECTS = [
         tech: "Next.js · NestJS · TypeScript · PostgreSQL · Redis · RabbitMQ · Docker · Flutter",
         period: "May 2026 – Sep 2026",
         type: "Capstone / Academic Engineering Project",
-        images: [
-            "/assets/projects-screenshots/ev-charging/1.png",
-        ],
+        images: EV_CHARGING_SCREENSHOTS,
     },
     {
         id: 2,
