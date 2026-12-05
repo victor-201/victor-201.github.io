@@ -13,20 +13,22 @@ import {
 } from "@/data/resume";
 
 const PAPER_W = 794;
-const FALL_DURATION = 2.8;
+const FALL_DURATION = 3.2;
+const SWAY_AMPLITUDE = 0.7;
+const SWAY_DURATION = 14;
 
 const projectLinks: Record<string, { label: string; href: string }[]> = {
   "ev-charging": [
-    { label: "GitHub", href: "https://github.com/victor-201/ev-charging-orchestration-platform" },
+    { label: "GitHub", href: "https://github.com/Victor-201/ev-charging-orchestration-platform" },
     { label: "Admin Demo", href: "https://victor-ev-admin.pages.dev/" },
     { label: "Kiosk Demo", href: "https://victor-ev-kiosk.pages.dev/" },
   ],
   studyhub: [
-    { label: "GitHub", href: "https://github.com/victor-201/studyhub-platform" },
+    { label: "GitHub", href: "https://github.com/Victor-201/studyhub-platform" },
     { label: "Demo", href: "https://victor-studyhub.pages.dev/" },
   ],
   victorfolio: [
-    { label: "GitHub", href: "https://github.com/victor-201/victor-201.github.io" },
+    { label: "GitHub", href: "https://github.com/Victor-201/victor-201.github.io" },
     { label: "Demo", href: "https://victorfolio.pages.dev/" },
   ],
 };
@@ -69,7 +71,7 @@ export default function ResumePage() {
     };
   });
 
-  // One slow landing, followed by one slow and regular sway. No stacked cycles.
+  // One slow landing, then a single low-amplitude sway (no stacked/fast cycles).
   const progress = useMotionValue(reduceMotion ? 1 : 0);
   const enterX = useTransform(progress, (p: number) => spawn.x * (1 - p));
   const enterY = useTransform(progress, (p: number) => spawn.y * (1 - p));
@@ -78,8 +80,6 @@ export default function ResumePage() {
   const rotY = useMotionValue(0);
   const scale = useMotionValue(1);
   const sway = useMotionValue(0);
-  const bend = useTransform(sway, (value: number) => value * 0.35);
-  const skew = useTransform(sway, (value: number) => value * 0.15);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -88,12 +88,36 @@ export default function ResumePage() {
     }
 
     const animations = [
-      animate(progress, 1, { duration: FALL_DURATION, ease: [0.22, 0.85, 0.3, 1], onComplete: () => setLanded(true) }),
-      animate(rot, [0, 8, 3, -1, 0], { duration: FALL_DURATION, times: [0, 0.35, 0.6, 0.82, 1], ease: "easeInOut" }),
-      animate(rotX, [0, -4, 2, -0.6, 0], { duration: FALL_DURATION, times: [0, 0.35, 0.6, 0.82, 1], ease: "easeInOut" }),
-      animate(rotY, [0, -6, 2.5, -0.8, 0], { duration: FALL_DURATION, times: [0, 0.35, 0.6, 0.82, 1], ease: "easeInOut" }),
-      animate(scale, [0.96, 1.02, 1], { duration: FALL_DURATION, times: [0, 0.55, 1], ease: "easeOut" }),
-      animate(sway, [2.4, -1.6, 1, -0.6, 0], { duration: FALL_DURATION, times: [0, 0.3, 0.55, 0.8, 1], ease: "easeInOut" }),
+      animate(progress, 1, {
+        duration: FALL_DURATION,
+        ease: [0.22, 0.85, 0.3, 1],
+        onComplete: () => setLanded(true),
+      }),
+      animate(rot, [0, 7, 2.5, -0.8, 0], {
+        duration: FALL_DURATION,
+        times: [0, 0.35, 0.6, 0.82, 1],
+        ease: "easeInOut",
+      }),
+      animate(rotX, [0, -3.5, 1.6, -0.5, 0], {
+        duration: FALL_DURATION,
+        times: [0, 0.35, 0.6, 0.82, 1],
+        ease: "easeInOut",
+      }),
+      animate(rotY, [0, -5, 2, -0.6, 0], {
+        duration: FALL_DURATION,
+        times: [0, 0.35, 0.6, 0.82, 1],
+        ease: "easeInOut",
+      }),
+      animate(scale, [0.97, 1.015, 1], {
+        duration: FALL_DURATION,
+        times: [0, 0.55, 1],
+        ease: "easeOut",
+      }),
+      animate(sway, [2.2, -1.4, 0.9, -0.5, 0], {
+        duration: FALL_DURATION,
+        times: [0, 0.3, 0.55, 0.8, 1],
+        ease: "easeInOut",
+      }),
     ];
 
     return () => animations.forEach((animation) => animation.stop());
@@ -101,8 +125,8 @@ export default function ResumePage() {
 
   useEffect(() => {
     if (!landed || reduceMotion) return;
-    const animation = animate(sway, [-0.8, 0.6, -0.8], {
-      duration: 12,
+    const animation = animate(sway, [-SWAY_AMPLITUDE, SWAY_AMPLITUDE, -SWAY_AMPLITUDE], {
+      duration: SWAY_DURATION,
       ease: "easeInOut",
       repeat: Infinity,
       repeatType: "loop",
@@ -120,154 +144,169 @@ export default function ResumePage() {
   };
 
   return (
-    <div className="resume-page-wrapper relative min-h-screen bg-transparent px-3 pb-24 pt-[100px] sm:px-6 print:min-h-0 print:bg-white print:p-0">
+    <div className="resume-page-wrapper relative min-h-screen bg-transparent pb-24 pt-[100px] print:min-h-0 print:bg-white print:p-0">
       <style>{`
-        @page { size: A4; margin: 0; }
-        .resume-sheet {
+        /* Exact print/UI rules from the approved CV design, scoped to .cv-doc. */
+        .cv-doc,
+        .cv-doc * { box-sizing: border-box; }
+        .cv-doc {
           width: 210mm;
           min-height: 297mm;
-          box-sizing: border-box;
+          margin: 24px auto;
+          padding: 13mm;
+          background: #fff;
           color: #171717;
           font-family: Arial, Helvetica, sans-serif;
           font-synthesis: none;
-          font-weight: 400;
           font-size: 10pt;
           line-height: 1.25;
+          font-weight: 400;
+          box-shadow: 0 2px 12px #0002;
         }
-        .resume-sheet h1,
-        .resume-sheet h2,
-        .resume-sheet h3,
-        .resume-sheet strong { color: #171717; }
-        .resume-sheet h2 { color: #24364b; font-size: 11pt; border-bottom: 1px solid #b8bec5; padding-bottom: 3px; margin: 0 0 4px; letter-spacing: .45px; }
-        .resume-sheet h3 { font-size: 10.5pt; margin: 0; line-height: 1.25; }
-        .resume-sheet p { margin: 3px 0; font-weight: 400; }
-        .resume-sheet li { margin: 1px 0; font-weight: 400; }
-        .resume-sheet a { color: #344b63; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
-        .resume-sheet a:focus-visible { outline: 2px solid #24364b; outline-offset: 2px; }
-        .resume-section { margin-top: 7px; }
-        .resume-entry { margin-bottom: 5px; break-inside: avoid; }
-        .resume-meta { font-size: 9pt; color: #444; }
-        .resume-fall-path { perspective: 2200px; }
+        .cv-doc header { text-align: center; margin-bottom: 4px; }
+        .cv-doc h1 { font-size: 25pt; line-height: 1.12; margin: 0 0 4px; letter-spacing: .3px; font-weight: 700; }
+        .cv-doc .role { font-size: 12pt; font-weight: 700; color: #24364b; letter-spacing: 1px; margin: 0 0 6px; }
+        .cv-doc .contact,
+        .cv-doc .meta,
+        .cv-doc time { font-size: 9pt; color: #444; }
+        .cv-doc a { color: #344b63; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+        .cv-doc a:focus-visible { outline: 2px solid #24364b; outline-offset: 2px; }
+        .cv-doc section { margin-top: 7px; }
+        .cv-doc h2 { font-size: 11pt; color: #24364b; border-bottom: 1px solid #b8bec5; padding-bottom: 3px; margin: 0 0 4px; letter-spacing: .45px; font-weight: 700; }
+        .cv-doc h3 { font-size: 10.5pt; margin: 0; line-height: 1.25; font-weight: 700; }
+        .cv-doc .heading { display: flex; justify-content: space-between; gap: 2px 10px; align-items: baseline; flex-wrap: wrap; }
+        .cv-doc time { white-space: nowrap; }
+        .cv-doc p { margin: 3px 0; }
+        .cv-doc ul { list-style: disc; margin: 3px 0 0; padding-left: 17px; }
+        .cv-doc li { margin: 1px 0; }
+        .cv-doc .entry { margin-bottom: 5px; break-inside: avoid; }
+        .cv-doc .skills p { margin: 2px 0; }
+        .cv-fall-path { perspective: 2200px; }
+
         @media screen and (max-width: 820px) {
-          .resume-sheet { width: 100%; min-height: 0; padding: 20px; font-size: 10pt; }
-          .resume-fall-path { width: 100%; }
+          .cv-doc { width: 100%; min-height: 0; margin: 0; padding: 20px; box-shadow: none; }
         }
         @media screen and (max-width: 480px) {
-          .resume-sheet { padding: 16px; font-size: 11pt; line-height: 1.42; }
-          .resume-sheet h1 { font-size: 21pt; }
-          .resume-sheet .resume-role { font-size: 11pt; }
-          .resume-sheet .resume-meta { font-size: 10pt; }
-          .resume-sheet h3 { font-size: 11pt; }
-          .resume-sheet li { margin: 4px 0; }
-          .resume-section { margin-top: 15px; }
-          .resume-entry { margin-bottom: 12px; }
+          .cv-doc { padding: 16px; font-size: 11pt; line-height: 1.42; }
+          .cv-doc h1 { font-size: 21pt; }
+          .cv-doc .role { font-size: 11pt; }
+          .cv-doc .contact,
+          .cv-doc .meta,
+          .cv-doc time { font-size: 10pt; }
+          .cv-doc .heading { display: block; }
+          .cv-doc section { margin-top: 15px; }
+          .cv-doc .entry { margin-bottom: 12px; }
+          .cv-doc h3 { font-size: 11pt; }
+          .cv-doc li { margin: 4px 0; }
         }
+
         @media print {
-          html, body { width: 210mm !important; margin: 0 !important; background: white !important; color: #171717 !important; }
+          @page { size: A4; margin: 13mm; }
+          html, body { width: auto !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
           body > div:has(.resume-page-wrapper) > :not(.resume-page-wrapper),
           body > div:not(:has(.resume-page-wrapper)),
           #cursor-root { display: none !important; }
-          .resume-page-wrapper { width: 210mm !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
-          .resume-sheet { width: 210mm !important; min-height: 297mm !important; padding: 0 !important; box-shadow: none !important; }
-          .resume-fall-path, .resume-sheet { transform: none !important; animation: none !important; filter: none !important; opacity: 1 !important; }
-          .resume-section { break-inside: avoid; }
+          .resume-page-wrapper { width: auto !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
+          .cv-fall-path { perspective: none !important; transform: none !important; }
+          .cv-doc { width: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; transform: none !important; }
+          .cv-doc h1, .cv-doc h2, .cv-doc h3, .cv-doc .role { color: #171717; }
+          .cv-doc a { color: inherit; }
+          .cv-doc h2, .cv-doc h3 { break-after: avoid; }
+          .cv-doc header { break-inside: avoid; }
         }
+
         @media (prefers-reduced-motion: reduce) {
-          .resume-fall-path, .resume-sheet { transform: none !important; animation: none !important; filter: none !important; opacity: 1 !important; }
+          .cv-fall-path, .cv-doc { transform: none !important; animation: none !important; filter: none !important; opacity: 1 !important; }
         }
       `}</style>
 
-      <div className="mx-auto flex max-w-[210mm] justify-center overflow-visible">
-        <motion.div
-          className="resume-fall-path my-5 shrink-0 print:m-0"
-          style={{ x: enterX, y: enterY, rotate: rot, rotateX: rotX, rotateY: rotY, scale }}
+      <motion.div
+        className="cv-fall-path"
+        style={{ x: enterX, y: enterY, rotate: rot, rotateX: rotX, rotateY: rotY, scale }}
+      >
+        <motion.main
+          id="cv"
+          className="cv-doc"
+          style={{ transformOrigin: "50% 0%", transformPerspective: 2200, rotateX: sway }}
         >
-          <motion.main
-            className="resume-sheet relative bg-white px-[13mm] py-[13mm] shadow-[0_2px_12px_rgba(0,0,0,0.13)] sm:rounded-sm print:shadow-none"
-            style={{ transformOrigin: "50% 0%", transformPerspective: 2200, rotateX: bend, skewX: skew }}
-          >
-            <article>
-              <header className="mb-1 text-center">
-                <h1 className="m-0 text-[25pt] font-bold leading-[1.12] tracking-[0.3px]">{personal.fullName.toUpperCase()}</h1>
-                <p className="resume-role m-0 text-[12pt] font-bold tracking-[1px] text-[#24364b]">{personal.role.toUpperCase()}</p>
-                <p className="resume-meta m-0">
-                  {personal.location}
-                  <span className="mx-2 text-[#6b7280]">·</span>
-                  <a href={personal.github.url} target="_blank" rel="noreferrer">github.com/victor-201</a>
-                  <span className="mx-2 text-[#6b7280]">·</span>
-                  <a href={personal.website.url} target="_blank" rel="noreferrer">{personal.website.label}</a>
-                </p>
-              </header>
+          <header>
+            <h1>{personal.fullName.toUpperCase()}</h1>
+            <p className="role">{personal.role.toUpperCase()}</p>
+            <p className="contact">{personal.location}</p>
+            <p className="contact">
+              <a href={personal.github.url} target="_blank" rel="noreferrer">github.com/Victor-201</a>
+              <span aria-hidden="true"> · </span>
+              <a href={personal.website.url} target="_blank" rel="noreferrer">{personal.website.label}</a>
+            </p>
+          </header>
 
-              <section className="resume-section" aria-labelledby="resume-summary">
-                <h2 id="resume-summary">PROFESSIONAL SUMMARY</h2>
-                <p>{personal.bio}</p>
-              </section>
+          <section>
+            <h2>PROFESSIONAL SUMMARY</h2>
+            <p>{personal.bio}</p>
+          </section>
 
-              <section className="resume-section" aria-labelledby="resume-experience">
-                <h2 id="resume-experience">{sections.freelance.toUpperCase()}</h2>
-                <div className="resume-entry">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <h3 className="font-bold">{freelance.title}</h3>
-                    <time className="resume-meta whitespace-nowrap">{freelance.period}</time>
-                  </div>
-                  <p className="resume-meta">
-                    {freelance.location} · Product:{" "}
-                    <a href="https://chongscam.vn/" target="_blank" rel="noreferrer">chongscam.vn</a>
-                  </p>
-                  <ul className="list-disc pl-[17px]">
-                    {freelance.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
-                  </ul>
-                </div>
-              </section>
-
-              <section className="resume-section" aria-labelledby="resume-projects">
-                <h2 id="resume-projects">{sections.projects.toUpperCase()}</h2>
-                {projects.map((project) => (
-                  <div key={project.id} className="resume-entry">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <h3>{project.title}</h3>
-                      <time className="resume-meta whitespace-nowrap">{project.period}</time>
-                    </div>
-                    <p className="resume-meta">
-                      {project.type}
-                      {projectLinks[project.id]?.map((link) => (
-                        <span key={link.href}>
-                          <span className="mx-2 text-[#6b7280]">·</span>
-                          <a href={link.href} target="_blank" rel="noreferrer">{link.label}</a>
-                        </span>
-                      ))}
-                    </p>
-                    <ul className="list-disc pl-[17px]">
-                      {project.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
-                    </ul>
-                  </div>
-                ))}
-              </section>
-
-              <section className="resume-section" aria-labelledby="resume-skills">
-                <h2 id="resume-skills">{sections.skills.toUpperCase()}</h2>
-                <div>
-                  {skills.map((group) => (
-                    <p key={group.category} className="my-[2px]">
-                      <strong>{group.category}:</strong> {group.items.join(", ")}
-                    </p>
-                  ))}
-                </div>
-              </section>
-
-              <section className="resume-section" aria-labelledby="resume-education">
-                <h2 id="resume-education">{sections.education.toUpperCase()}</h2>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <h3>{education.institution}</h3>
-                  <time className="resume-meta whitespace-nowrap">{education.period}</time>
-                </div>
-                <p>{education.degree} · GPA: {education.gpa} · {education.graduationNote}</p>
-              </section>
+          <section>
+            <h2>{sections.freelance.toUpperCase()}</h2>
+            <article className="entry">
+              <div className="heading">
+                <h3>{freelance.title}</h3>
+                <time>{freelance.period}</time>
+              </div>
+              <p className="meta">
+                {freelance.location} · Product:{" "}
+                <a href="https://chongscam.vn/" target="_blank" rel="noreferrer">chongscam.vn</a>
+              </p>
+              <ul>
+                {freelance.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
+              </ul>
             </article>
-          </motion.main>
-        </motion.div>
-      </div>
+          </section>
+
+          <section>
+            <h2>{sections.projects.toUpperCase()}</h2>
+            {projects.map((project) => (
+              <article key={project.id} className="entry">
+                <div className="heading">
+                  <h3>{project.title}</h3>
+                  <time>{project.period}</time>
+                </div>
+                <p className="meta">
+                  {project.type}
+                  {projectLinks[project.id]?.map((link) => (
+                    <span key={link.href}>
+                      <span aria-hidden="true"> · </span>
+                      <a href={link.href} target="_blank" rel="noreferrer">{link.label}</a>
+                    </span>
+                  ))}
+                </p>
+                <ul>
+                  {project.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
+                </ul>
+              </article>
+            ))}
+          </section>
+
+          <section className="skills">
+            <h2>{sections.skills.toUpperCase()}</h2>
+            {skills.map((group) => (
+              <p key={group.category}>
+                <strong>{group.category}:</strong> {group.items.join(", ")}
+              </p>
+            ))}
+          </section>
+
+          <section>
+            <h2>{sections.education.toUpperCase()}</h2>
+            <div className="heading">
+              <h3>{education.institution}</h3>
+              <time>{education.period}</time>
+            </div>
+            <p>
+              {education.degree} · GPA: {education.gpa} · {education.graduationNote}
+            </p>
+          </section>
+        </motion.main>
+      </motion.div>
 
       <div className="fixed right-6 z-40 transition-[bottom] duration-150 print:hidden sm:right-8" style={{ bottom: `${24 + footerOverlap}px` }}>
         <button
