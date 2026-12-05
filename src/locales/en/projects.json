@@ -1,9 +1,9 @@
 {
   "screenshots": "Screenshots",
   "gallery": {
-    "admin": "Web admin",
-    "kiosk": "Kiosk",
-    "app": "Mobile app"
+    "admin": "EVoltBoard Admin",
+    "kiosk": "EVOLTTOUCH Kiosk",
+    "app": "EV Charging App"
   },
   "items": [
     {

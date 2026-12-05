@@ -261,16 +261,16 @@ const ScreenshotLightbox = ({
       role="dialog"
       aria-modal="true"
       aria-label={`${projectTitle} — ${label}`}
-      className="fixed inset-0 z-[80]"
+      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6"
     >
       <button
         type="button"
         aria-label="Close"
-        className="absolute inset-0 h-full w-full cursor-default bg-black/85 backdrop-blur-sm"
+        className="absolute inset-0 h-full w-full cursor-default bg-black/70 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="pointer-events-none relative flex h-full flex-col">
-        <div className="pointer-events-auto flex items-start justify-between gap-4 border-b border-white/10 bg-black/60 px-4 py-3 text-white sm:px-6">
+      <div className="pointer-events-auto relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-neutral-950 text-white shadow-2xl">
+        <div className="flex items-start justify-between gap-4 border-b border-white/10 px-4 py-3 sm:px-5">
           <div className="min-w-0">
             <p className="truncate text-[11px] uppercase tracking-[0.2em] text-white/55">
               {projectTitle}
@@ -278,7 +278,9 @@ const ScreenshotLightbox = ({
             <h3 className="truncate text-lg font-semibold">{label}</h3>
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            <span className="text-xs text-white/55">{gallery.images.length}</span>
+            <span className="text-xs text-white/55">
+              {gallery.images.length} {t("projects", "screenshots")}
+            </span>
             <button
               type="button"
               onClick={onClose}
@@ -289,20 +291,17 @@ const ScreenshotLightbox = ({
           </div>
         </div>
         <div
-          className="pointer-events-auto flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-6 sm:py-6"
+          className="flex-1 overflow-y-auto overscroll-contain bg-black/40 px-3 py-3 sm:px-5 sm:py-4"
           data-lenis-prevent
-          onClick={(event) => {
-            if (event.target === event.currentTarget) onClose();
-          }}
         >
-          <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 sm:gap-4">
+          <div className="mx-auto flex w-full flex-col items-center gap-3">
             {gallery.images.map((src, index) => (
               <img
                 key={src}
                 src={src}
                 alt={`${label} — ${index + 1}`}
                 loading="lazy"
-                className="h-auto w-full rounded-lg border border-white/10 bg-white/5"
+                className="mx-auto block h-auto max-h-[calc(90dvh-7rem)] w-auto max-w-full rounded-lg border border-white/10 bg-white/5 object-contain"
               />
             ))}
           </div>
