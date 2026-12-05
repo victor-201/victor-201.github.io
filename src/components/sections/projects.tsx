@@ -261,49 +261,48 @@ const ScreenshotLightbox = ({
       role="dialog"
       aria-modal="true"
       aria-label={`${projectTitle} — ${label}`}
-      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-[80] flex items-center justify-center"
     >
       <button
         type="button"
         aria-label="Close"
-        className="absolute inset-0 h-full w-full cursor-default bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 h-full w-full cursor-default bg-black/50 backdrop-blur-[10px]"
         onClick={onClose}
       />
-      <div className="pointer-events-auto relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-neutral-950 text-white shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-white/10 px-4 py-3 sm:px-5">
-          <div className="min-w-0">
-            <p className="truncate text-[11px] uppercase tracking-[0.2em] text-white/55">
+      <div className="pointer-events-auto relative flex h-[80dvh] max-h-[90%] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-transparent bg-white text-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="group absolute right-4 top-4 z-20 text-neutral-700 transition hover:text-black dark:text-neutral-300 dark:hover:text-white"
+        >
+          <X className="h-4 w-4 transition duration-200 group-hover:rotate-3 group-hover:scale-125" />
+        </button>
+        <div className="flex min-h-0 flex-1 flex-col p-3 md:p-10">
+          <div className="mb-3 min-w-0 pr-10 md:mb-5">
+            <p className="truncate text-[11px] uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-400">
               {projectTitle}
             </p>
-            <h3 className="truncate text-lg font-semibold">{label}</h3>
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <span className="text-xs text-white/55">
+            <h3 className="truncate text-lg font-bold md:text-2xl">{label}</h3>
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
               {gallery.images.length} {t("projects", "screenshots")}
-            </span>
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-            >
-              <X className="h-5 w-5" />
-            </button>
+            </p>
           </div>
-        </div>
-        <div
-          className="flex-1 overflow-y-auto overscroll-contain bg-black/40 px-3 py-3 sm:px-5 sm:py-4"
-          data-lenis-prevent
-        >
-          <div className="mx-auto flex w-full flex-col items-center gap-3">
-            {gallery.images.map((src, index) => (
-              <img
-                key={src}
-                src={src}
-                alt={`${label} — ${index + 1}`}
-                loading="lazy"
-                className="mx-auto block h-auto max-h-[calc(90dvh-7rem)] w-auto max-w-full rounded-lg border border-white/10 bg-white/5 object-contain"
-              />
-            ))}
+          <div
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md border border-black/10 dark:border-white/10"
+            data-lenis-prevent
+          >
+            <div className="mx-auto flex w-full flex-col items-center gap-3 p-3 md:p-4">
+              {gallery.images.map((src, index) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt={`${label} — ${index + 1}`}
+                  loading="lazy"
+                  className="mx-auto block h-auto max-h-[calc(80dvh-14rem)] w-auto max-w-full rounded-lg border border-black/10 bg-black/5 object-contain dark:border-white/10 dark:bg-white/5"
+                />
+              ))}
+            </div>
           </div>
         </div>
       </div>
