@@ -1,9 +1,9 @@
 {
   "screenshots": "Ảnh chụp màn hình",
   "gallery": {
-    "admin": "Web quản trị",
-    "kiosk": "Kiosk",
-    "app": "Ứng dụng di động"
+    "admin": "EVoltBoard Admin",
+    "kiosk": "EVOLTTOUCH Kiosk",
+    "app": "Ứng dụng EV Charging"
   },
   "items": [
     {
