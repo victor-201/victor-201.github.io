@@ -1,0 +1,30 @@
+const EV_CHARGING_SCREENSHOTS_DIR = "/assets/projects-screenshots/ev-charging-orchestration-platform";
+
+/** All screenshots of the EV Charging Orchestration Platform, in narrative order. */
+export const EV_CHARGING_SCREENSHOTS = [
+  "Picture1.jpg",
+  "Picture2.jpg",
+  "Picture3.jpg",
+  "Picture4.jpg",
+  "Picture4b.jpg",
+  "Picture5.jpg",
+  "Picture6.jpg",
+  "Picture7.png",
+  "Picture8.png",
+  "Picture9.png",
+  "Picture10.png",
+  "Picture11.png",
+  "Picture12.png",
+  "Picture13.png",
+  "Picture14.png",
+  "Picture15.png",
+  "Picture16.png",
+  "Picture17.png",
+  "Picture18.png",
+  "Picture19.png",
+  "Picture20.png",
+  "Picture21.png",
+  "Picture22.png",
+  "Picture23.png",
+  "Picture24.png",
+].map((file) => `${EV_CHARGING_SCREENSHOTS_DIR}/${file}`);

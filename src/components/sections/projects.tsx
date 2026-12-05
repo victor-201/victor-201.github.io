@@ -104,6 +104,7 @@ const ProjectContents = ({ project }: { project: Project }) => {
   const { t } = useLocale();
   const items = t("projects", "items") || [];
   const projectLocale = Array.isArray(items) ? items.find((p: { id: string }) => p.id === project.id) : null;
+  const screenshots = project.screenshots.filter((src) => src.startsWith("/"));
   return (
     <>
       <h4 className="text-lg md:text-2xl text-neutral-600 dark:text-neutral-100 font-bold text-center mb-8">
@@ -193,6 +194,29 @@ const ProjectContents = ({ project }: { project: Project }) => {
             <h3 className="font-mono text-lg font-bold my-4 mt-8">{t("common", "section.techStack")}</h3>
             <p className="font-mono mb-2">{projectLocale?.techStack}</p>
           </>
+        )}
+        {screenshots.length > 0 && (
+          <div className="mt-8">
+            <h3 className="font-mono text-lg font-bold mb-3">{t("projects", "screenshots") || "Screenshots"}</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {screenshots.map((src, index) => (
+                <a
+                  key={src}
+                  href={src}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block overflow-hidden rounded-lg border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5"
+                >
+                  <img
+                    src={src}
+                    alt={`${projectLocale?.title || project.id} — screenshot ${index + 1}`}
+                    loading="lazy"
+                    className="w-full h-auto object-cover transition-transform duration-300 hover:scale-[1.02]"
+                  />
+                </a>
+              ))}
+            </div>
+          </div>
         )}
       </div>
     </>
