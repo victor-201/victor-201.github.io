@@ -263,7 +263,7 @@ const ScreenshotLightbox = ({
       <button
         type="button"
         aria-label="Close"
-        className="absolute inset-0 h-full w-full cursor-default bg-black/50 backdrop-blur-[10px]"
+        className="absolute inset-0 h-full w-full cursor-default bg-transparent"
         onClick={onClose}
       />
       <div className="pointer-events-auto relative flex h-[80dvh] max-h-[90%] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-transparent bg-white text-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100">
