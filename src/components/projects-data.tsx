@@ -1,6 +1,10 @@
 import AceTernityLogo from "@/components/logos/aceternity";
 import { ReactNode } from "react";
-import { EV_CHARGING_SCREENSHOTS } from "@/data/project-screenshots";
+import {
+  EV_CHARGING_GALLERIES,
+  EV_CHARGING_SCREENSHOTS,
+  type ProjectScreenshotGallery,
+} from "@/data/project-screenshots";
 import { RiNextjsFill, RiNodejsFill, RiReactjsFill, RiVuejsFill } from "react-icons/ri";
 import {
     SiChakraui,
@@ -98,6 +102,7 @@ export type Project = {
     id: string;
     src: string;
     screenshots: string[];
+    galleries?: ProjectScreenshotGallery[];
     skills: { frontend: ProjectSkill[]; backend: ProjectSkill[] };
     github?: string;
     live: string;
@@ -110,6 +115,7 @@ const projects: Project[] = [
         id: "ev-charging",
         src: EV_CHARGING_SCREENSHOTS[0],
         screenshots: EV_CHARGING_SCREENSHOTS,
+        galleries: EV_CHARGING_GALLERIES,
         github: "https://github.com/Victor-201/ev-charging-orchestration-platform",
         live: "https://victor-ev-admin.pages.dev",
         links: [

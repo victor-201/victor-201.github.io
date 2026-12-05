@@ -1,18 +1,17 @@
 "use client";
-import React from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Modal,
   ModalBody,
   ModalContent,
-  ModalFooter,
   ModalTrigger,
 } from "../ui/animated-modal";
 import { FloatingDock } from "../ui/floating-dock";
-import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Plus, X } from "lucide-react";
 
-import SmoothScroll from "../smooth-scroll";
 import projects, { Project } from "@/components/projects-data";
+import type { ProjectScreenshotGallery } from "@/data/project-screenshots";
 import { useLocale } from "@/locales/use-locale";
 import { SectionHeader } from "./section-header";
 
@@ -38,7 +37,6 @@ function useProjectLocale(project: Project) {
 }
 
 const Modall = ({ project }: { project: Project }) => {
-  const { t } = useLocale();
   const projectLocale = useProjectLocale(project);
   return (
     <div className="flex items-center justify-center">
@@ -65,34 +63,10 @@ const Modall = ({ project }: { project: Project }) => {
             </div>
           </div>
         </ModalTrigger>
-        <ModalBody className="md:max-w-4xl md:max-h-[80%] overflow-auto">
-          <SmoothScroll isInsideModal={true}>
-            <ModalContent>
-              <ProjectContents project={project} />
-            </ModalContent>
-          </SmoothScroll>
-          <ModalFooter className="gap-4">
-            <button className="px-2 py-1 bg-gray-200 text-black dark:bg-black dark:border-black dark:text-white border border-gray-300 rounded-md text-sm w-28">
-              {t("common", "buttons.cancel")}
-            </button>
-            {project.links ? (
-              <div className="flex gap-2">
-                {project.links.map((link) => (
-                  <Link key={link.url} to={link.url} target="_blank">
-                    <button className="bg-black text-white dark:bg-white dark:text-black text-sm px-2 py-1 rounded-md border border-black w-fit whitespace-nowrap">
-                      {link.label}
-                    </button>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <Link to={project.live} target="_blank">
-                <button className="bg-black text-white dark:bg-white dark:text-black text-sm px-2 py-1 rounded-md border border-black w-28">
-                  {t("common", "buttons.visit")}
-                </button>
-              </Link>
-            )}
-          </ModalFooter>
+        <ModalBody className="md:max-w-4xl">
+          <ModalContent>
+            <ProjectContents project={project} />
+          </ModalContent>
         </ModalBody>
       </Modal>
     </div>
@@ -104,14 +78,17 @@ const ProjectContents = ({ project }: { project: Project }) => {
   const { t } = useLocale();
   const items = t("projects", "items") || [];
   const projectLocale = Array.isArray(items) ? items.find((p: { id: string }) => p.id === project.id) : null;
-  const screenshots = project.screenshots.filter((src) => src.startsWith("/"));
+  const galleries = project.galleries?.filter((gallery) => gallery.images.length > 0) ?? [];
+  const [activeGallery, setActiveGallery] = useState<ProjectScreenshotGallery | null>(null);
+  const closeGallery = useCallback(() => setActiveGallery(null), []);
+
   return (
     <>
       <h4 className="text-lg md:text-2xl text-neutral-600 dark:text-neutral-100 font-bold text-center mb-8">
         {projectLocale?.title}
       </h4>
-      <div className="flex flex-col md:flex-row md:justify-evenly max-w-screen overflow-hidden md:overflow-visible">
-        <div className="flex flex-row md:flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
+      <div className="flex w-full min-w-0 flex-col md:flex-row md:justify-evenly max-w-screen overflow-hidden md:overflow-visible">
+        <div className="flex flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
           <p className="text-sm mt-1 text-neutral-600 dark:text-neutral-500">
             {t("common", "section.frontend")}
           </p>
@@ -120,7 +97,7 @@ const ProjectContents = ({ project }: { project: Project }) => {
           )}
         </div>
         {project.skills.backend?.length > 0 && (
-          <div className="flex flex-row md:flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
+          <div className="flex flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
             <p className="text-sm mt-1 text-neutral-600 dark:text-neutral-500">
               {t("common", "section.backend")}
             </p>
@@ -129,12 +106,43 @@ const ProjectContents = ({ project }: { project: Project }) => {
         )}
       </div>
       <div>
-        <p className="font-mono text-2xl text-center mb-4">
-          {projectLocale?.title}
-        </p>
         <p className="font-mono">
           {projectLocale?.description}
         </p>
+        {galleries.length > 0 && (
+          <div className="mt-6 mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {galleries.map((gallery) => {
+              const label = t("projects", `gallery.${gallery.id}`) || gallery.id;
+              return (
+                <button
+                  key={gallery.id}
+                  type="button"
+                  onClick={() => setActiveGallery(gallery)}
+                  aria-label={`${label} — ${gallery.images.length} ${t("projects", "screenshots") || "screenshots"}`}
+                  className="group relative aspect-[3/2] w-full overflow-hidden rounded-lg border border-black/10 bg-black/5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50 dark:border-white/10 dark:bg-white/5 dark:focus-visible:ring-white/50"
+                >
+                  <img
+                    src={gallery.cover}
+                    alt={`${projectLocale?.title || project.id} — ${label}`}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity duration-200 group-focus-visible:opacity-100 group-hover:opacity-100 max-lg:opacity-100 [@media(hover:none)]:opacity-100">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-black shadow-lg">
+                      <Plus className="h-5 w-5" />
+                    </span>
+                  </span>
+                  <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-linear-to-t from-black/90 via-black/45 to-transparent p-3 pt-10 text-white">
+                    <span className="text-sm font-medium">{label}</span>
+                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] leading-4">
+                      {gallery.images.length}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="flex flex-col md:flex-row items-center justify-start gap-3 my-3 mb-8 flex-wrap">
           {project.links ? project.links.map((link) => (
             <a
@@ -195,30 +203,112 @@ const ProjectContents = ({ project }: { project: Project }) => {
             <p className="font-mono mb-2">{projectLocale?.techStack}</p>
           </>
         )}
-        {screenshots.length > 0 && (
-          <div className="mt-8">
-            <h3 className="font-mono text-lg font-bold mb-3">{t("projects", "screenshots") || "Screenshots"}</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {screenshots.map((src, index) => (
-                <a
-                  key={src}
-                  href={src}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block overflow-hidden rounded-lg border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5"
-                >
-                  <img
-                    src={src}
-                    alt={`${projectLocale?.title || project.id} — screenshot ${index + 1}`}
-                    loading="lazy"
-                    className="w-full h-auto object-cover transition-transform duration-300 hover:scale-[1.02]"
-                  />
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
+      <ScreenshotLightbox
+        gallery={activeGallery}
+        projectTitle={projectLocale?.title || project.id}
+        onClose={closeGallery}
+      />
     </>
+  );
+};
+
+const ScreenshotLightbox = ({
+  gallery,
+  projectTitle,
+  onClose,
+}: {
+  gallery: ProjectScreenshotGallery | null;
+  projectTitle: string;
+  onClose: () => void;
+}) => {
+  const { t } = useLocale();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const label = gallery ? t("projects", `gallery.${gallery.id}`) || gallery.id : "";
+
+  useEffect(() => {
+    if (!gallery) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+    };
+    // Capture phase so the project modal's own Escape handler does not also close.
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
+  }, [gallery, onClose]);
+
+  useEffect(() => {
+    if (!gallery) return;
+    // Keep the parent modal open: its outside-click listener is on document.
+    const node = rootRef.current;
+    if (!node) return;
+    const stopPropagation = (event: Event) => event.stopPropagation();
+    node.addEventListener("mousedown", stopPropagation);
+    node.addEventListener("touchstart", stopPropagation);
+    return () => {
+      node.removeEventListener("mousedown", stopPropagation);
+      node.removeEventListener("touchstart", stopPropagation);
+    };
+  }, [gallery]);
+
+  if (!gallery) return null;
+
+  return createPortal(
+    <div
+      ref={rootRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${projectTitle} — ${label}`}
+      className="fixed inset-0 z-[80]"
+    >
+      <button
+        type="button"
+        aria-label="Close"
+        className="absolute inset-0 h-full w-full cursor-default bg-black/85 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      <div className="pointer-events-none relative flex h-full flex-col">
+        <div className="pointer-events-auto flex items-start justify-between gap-4 border-b border-white/10 bg-black/60 px-4 py-3 text-white sm:px-6">
+          <div className="min-w-0">
+            <p className="truncate text-[11px] uppercase tracking-[0.2em] text-white/55">
+              {projectTitle}
+            </p>
+            <h3 className="truncate text-lg font-semibold">{label}</h3>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="text-xs text-white/55">{gallery.images.length}</span>
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+        <div
+          className="pointer-events-auto flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-6 sm:py-6"
+          data-lenis-prevent
+          onClick={(event) => {
+            if (event.target === event.currentTarget) onClose();
+          }}
+        >
+          <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 sm:gap-4">
+            {gallery.images.map((src, index) => (
+              <img
+                key={src}
+                src={src}
+                alt={`${label} — ${index + 1}`}
+                loading="lazy"
+                className="h-auto w-full rounded-lg border border-white/10 bg-white/5"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 };
