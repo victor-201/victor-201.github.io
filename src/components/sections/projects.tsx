@@ -8,7 +8,7 @@ import {
   ModalTrigger,
 } from "../ui/animated-modal";
 import { FloatingDock } from "../ui/floating-dock";
-import { ArrowUpRight, Plus, X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 
 import projects, { Project } from "@/components/projects-data";
 import type { ProjectScreenshotGallery } from "@/data/project-screenshots";
@@ -128,15 +128,12 @@ const ProjectContents = ({ project }: { project: Project }) => {
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                   />
                   <span className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity duration-200 group-focus-visible:opacity-100 group-hover:opacity-100 max-lg:opacity-100 [@media(hover:none)]:opacity-100">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-black shadow-lg">
-                      <Plus className="h-5 w-5" />
+                    <span className="flex items-center justify-center rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-black shadow-lg">
+                      +{gallery.images.length}
                     </span>
                   </span>
                   <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-linear-to-t from-black/90 via-black/45 to-transparent p-3 pt-10 text-white">
                     <span className="text-sm font-medium">{label}</span>
-                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] leading-4">
-                      {gallery.images.length}
-                    </span>
                   </span>
                 </button>
               );
@@ -284,22 +281,19 @@ const ScreenshotLightbox = ({
               {projectTitle}
             </p>
             <h3 className="truncate text-lg font-bold md:text-2xl">{label}</h3>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              {gallery.images.length} {t("projects", "screenshots")}
-            </p>
           </div>
           <div
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md border border-black/10 dark:border-white/10"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md border border-black/10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-white/10"
             data-lenis-prevent
           >
-            <div className="mx-auto flex w-full flex-col items-center gap-3 p-3 md:p-4">
+            <div className="flex w-full flex-col items-center gap-3 p-3 md:p-4">
               {gallery.images.map((src, index) => (
                 <img
                   key={src}
                   src={src}
                   alt={`${label} — ${index + 1}`}
                   loading="lazy"
-                  className="mx-auto block h-auto max-h-[calc(80dvh-14rem)] w-auto max-w-full rounded-lg border border-black/10 bg-black/5 object-contain dark:border-white/10 dark:bg-white/5"
+                  className="block h-auto w-full rounded-lg border border-black/10 bg-black/5 object-contain dark:border-white/10 dark:bg-white/5"
                 />
               ))}
             </div>
