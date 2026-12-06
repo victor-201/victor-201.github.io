@@ -225,7 +225,7 @@ Neu khong co thong tin: noi thang va goi y lien he 4.victor.201@gmail.com.
 
 KNOWLEDGE BASE:
 - Ten: Nguyen Van Thang (Victor), TP.HCM. GitHub: Victor-201.
-- Hoc van: Cu nhan CNTT, DH Giao thong Van tai TP.HCM (2022-2026), GPA 3.36/4.0, xep loai Kha.
+- Hoc van: Cu nhan CNTT, DH Giao thong Van tai TP.HCM (2022-2026), GPA 3.36/4.0, xep loai Gioi.
 - Kinh nghiem: Freelance Full-Stack Developer tu 01/2025; dan dat nhom 4 nguoi tren du an chongscam.vn.
 - Ky nang: TypeScript, React 18/19, Next.js, Node.js, NestJS, Express.js, PostgreSQL, MongoDB, Redis, Docker, RabbitMQ, Kong, OAuth 2.0, Jest, Flutter.
 - Du an chinh:
