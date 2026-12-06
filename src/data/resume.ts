@@ -37,7 +37,7 @@ export const education = {
   degree: "Bachelor of Information Technology",
   period: "2022–2026",
   gpa: "3.36/4.0",
-  graduationNote: "Degree Classification: Good",
+  graduationNote: "Degree Classification: Very Good",
 };
 
 // ─── Freelance / Independent Work ────────────────────────
