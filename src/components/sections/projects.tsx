@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import {
   Modal,
@@ -9,6 +9,14 @@ import {
 } from "../ui/animated-modal";
 import { FloatingDock } from "../ui/floating-dock";
 import { ArrowUpRight, X } from "lucide-react";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 
 import projects, { Project } from "@/components/projects-data";
 import type { ProjectScreenshotGallery } from "@/data/project-screenshots";
@@ -35,6 +43,97 @@ function useProjectLocale(project: Project) {
   const items = t("projects", "items") || [];
   return Array.isArray(items) ? items.find((p: { id: string }) => p.id === project.id) : null;
 }
+
+const GalleryCover = ({
+  gallery,
+  label,
+  projectTitle,
+  onOpen,
+}: {
+  gallery: ProjectScreenshotGallery;
+  label: string;
+  projectTitle: string;
+  onOpen: () => void;
+}) => {
+  const { t } = useLocale();
+  const reduceMotion = useReducedMotion();
+  const pointerX = useMotionValue(50);
+  const pointerY = useMotionValue(50);
+  const smoothX = useSpring(pointerX, { stiffness: 180, damping: 22, mass: 0.35 });
+  const smoothY = useSpring(pointerY, { stiffness: 180, damping: 22, mass: 0.35 });
+  const rotateX = useTransform(smoothY, [0, 100], reduceMotion ? [0, 0] : [4.5, -4.5]);
+  const rotateY = useTransform(smoothX, [0, 100], reduceMotion ? [0, 0] : [-5, 5]);
+  const spotlight = useMotionTemplate`radial-gradient(240px circle at ${smoothX}% ${smoothY}%, rgba(255,255,255,0.36), transparent 68%)`;
+  const rimLight = useMotionTemplate`radial-gradient(180px circle at ${smoothX}% ${smoothY}%, rgba(255,255,255,0.85), transparent 70%)`;
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    pointerX.set(((event.clientX - rect.left) / rect.width) * 100);
+    pointerY.set(((event.clientY - rect.top) / rect.height) * 100);
+  };
+
+  const resetPointer = () => {
+    pointerX.set(50);
+    pointerY.set(50);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointer}
+      onBlur={resetPointer}
+      aria-label={`${label} — ${gallery.images.length} ${t("projects", "screenshots") || "screenshots"}`}
+      style={{ perspective: "900px" }}
+      className="group relative aspect-[3/2] w-full cursor-pointer overflow-hidden rounded-lg border border-black/10 bg-black/5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50 dark:border-white/10 dark:bg-white/5 dark:focus-visible:ring-white/50"
+    >
+      <motion.span
+        aria-hidden
+        style={{ rotateX, rotateY, scale: 1.03 }}
+        className="pointer-events-none absolute inset-0 block will-change-transform"
+      >
+        <img
+          src={gallery.cover}
+          alt={`${projectTitle} — ${label}`}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+      </motion.span>
+
+      <motion.span
+        aria-hidden
+        style={{ background: spotlight }}
+        className="pointer-events-none absolute inset-0 opacity-0 mix-blend-screen transition-opacity duration-300 group-focus-visible:opacity-100 group-hover:opacity-100"
+      />
+      <motion.span
+        aria-hidden
+        style={{
+          background: rimLight,
+          padding: "1px",
+          WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+          WebkitMaskComposite: "xor",
+          maskComposite: "exclude",
+        }}
+        className="pointer-events-none absolute inset-0 rounded-lg opacity-0 transition-opacity duration-300 group-focus-visible:opacity-100 group-hover:opacity-100"
+      />
+
+      <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity duration-300 group-focus-visible:opacity-100 group-hover:opacity-100 max-lg:opacity-100 [@media(hover:none)]:opacity-100">
+        <span className="flex items-center justify-center rounded-full border border-white/30 bg-black/35 px-4 py-1.5 text-sm font-semibold text-white shadow-[0_10px_30px_rgba(0,0,0,0.45)] backdrop-blur-md transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 motion-reduce:transform-none">
+          +{gallery.images.length}
+        </span>
+      </span>
+
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-linear-to-t from-black/90 via-black/45 to-transparent p-3 pt-10 text-white">
+        <span className="text-sm font-medium transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+          {label}
+        </span>
+        <ArrowUpRight className="h-4 w-4 -translate-x-1 translate-y-1 opacity-0 transition-all duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100" />
+      </span>
+    </button>
+  );
+};
 
 const Modall = ({ project }: { project: Project }) => {
   const projectLocale = useProjectLocale(project);
@@ -114,28 +213,13 @@ const ProjectContents = ({ project }: { project: Project }) => {
             {galleries.map((gallery) => {
               const label = t("projects", `gallery.${gallery.id}`) || gallery.id;
               return (
-                <button
+                <GalleryCover
                   key={gallery.id}
-                  type="button"
-                  onClick={() => setActiveGallery(gallery)}
-                  aria-label={`${label} — ${gallery.images.length} ${t("projects", "screenshots") || "screenshots"}`}
-                  className="group relative aspect-[3/2] w-full overflow-hidden rounded-lg border border-black/10 bg-black/5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50 dark:border-white/10 dark:bg-white/5 dark:focus-visible:ring-white/50"
-                >
-                  <img
-                    src={gallery.cover}
-                    alt={`${projectLocale?.title || project.id} — ${label}`}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity duration-200 group-focus-visible:opacity-100 group-hover:opacity-100 max-lg:opacity-100 [@media(hover:none)]:opacity-100">
-                    <span className="flex items-center justify-center rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-black shadow-lg">
-                      +{gallery.images.length}
-                    </span>
-                  </span>
-                  <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-linear-to-t from-black/90 via-black/45 to-transparent p-3 pt-10 text-white">
-                    <span className="text-sm font-medium">{label}</span>
-                  </span>
-                </button>
+                  gallery={gallery}
+                  label={label}
+                  projectTitle={projectLocale?.title || project.id}
+                  onOpen={() => setActiveGallery(gallery)}
+                />
               );
             })}
           </div>
