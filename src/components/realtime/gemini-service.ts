@@ -18,7 +18,7 @@ ABOUT NGUYEN VAN THANG (VICTOR):
 - Role: Full-Stack Developer (open to Full-Stack and Backend roles)
 - Location: Ho Chi Minh City, Vietnam. Open to Onsite (HCMC), Remote, or Hybrid.
 - Education: HCMC University of Transport (Đại học Giao Thông Vận Tải TP.HCM), Bachelor of Information Technology (2022–2026).
-- GPA: 3.36 / 4.0. Graduated in 2026; degree classification: Very Good.
+- GPA: 3.36 / 4.0. Graduated in 2026; degree classification: Good.
 - Availability: Ready to start immediately. Open to flexible Full-time or Part-time arrangements.
 - Salary Expectations: Open and negotiable based on project scope, team mentorship, and growth opportunities.
 - Email: 4.victor.201@gmail.com
