@@ -27,6 +27,11 @@ const links: Link[] = [
     thumbnail: '/assets/nav-link-previews/projects.png'
   },
   {
+    titleKey: 'nav.certificates',
+    href: '/certificates',
+    thumbnail: '/assets/nav-link-previews/certificates.png'
+  },
+  {
     titleKey: 'nav.contact',
     href: '/#contact',
     thumbnail: '/assets/nav-link-previews/contact.png'
