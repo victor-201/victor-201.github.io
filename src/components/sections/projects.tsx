@@ -748,24 +748,25 @@ const ScreenshotViewer = ({
       </div>
 
       {images.length > 1 && (
-        <div className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[80vw] max-w-full -translate-x-1/2">
+        <>
+          {/* Arrows sit in the gutters outside the 80vw image rail, never on top of it. */}
           <button
             type="button"
             onClick={() => onNavigate(-1)}
             aria-label="Previous image"
-            className="pointer-events-auto absolute left-0 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white shadow-lg backdrop-blur transition hover:bg-black/70 active:scale-95"
+            className="absolute left-0 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white shadow-lg backdrop-blur transition hover:bg-black/70 active:scale-95 sm:left-[calc(10vw-3rem)] sm:h-10 sm:w-10"
           >
-            <ChevronLeft className="h-6 w-6" />
+            <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
           </button>
           <button
             type="button"
             onClick={() => onNavigate(1)}
             aria-label="Next image"
-            className="pointer-events-auto absolute right-0 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white shadow-lg backdrop-blur transition hover:bg-black/70 active:scale-95"
+            className="absolute right-0 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white shadow-lg backdrop-blur transition hover:bg-black/70 active:scale-95 sm:right-[calc(10vw-3rem)] sm:h-10 sm:w-10"
           >
-            <ChevronRight className="h-6 w-6" />
+            <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
           </button>
-        </div>
+        </>
       )}
 
       <p className="pointer-events-none absolute inset-x-0 bottom-3 z-20 text-center text-xs font-medium text-white/80">
