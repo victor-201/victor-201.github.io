@@ -100,11 +100,9 @@ export const ModalBody = ({
           }}
           animate={{
             opacity: 1,
-            backdropFilter: "blur(10px)",
           }}
           exit={{
             opacity: 0,
-            backdropFilter: "blur(0px)",
           }}
           className="fixed inset-0 h-full w-full flex items-center justify-center z-50"
         >
@@ -193,13 +191,11 @@ const Overlay = ({ className }: { className?: string }) => {
       }}
       animate={{
         opacity: 1,
-        backdropFilter: "blur(10px)",
       }}
       exit={{
         opacity: 0,
-        backdropFilter: "blur(0px)",
       }}
-      className={`modal-overlay fixed inset-0 h-full w-full bg-black bg-opacity-50 z-50 ${className}`}
+      className={`modal-overlay fixed inset-0 h-full w-full bg-black/25 z-50 ${className}`}
       onClick={() => setOpen(false)}
     ></motion.div>
   );
