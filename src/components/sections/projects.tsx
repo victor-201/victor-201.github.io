@@ -397,6 +397,7 @@ const ScreenshotViewer = ({
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
+  const [fitSize, setFitSize] = useState<{ width: number; height: number } | null>(null);
   const scaleRef = useRef(1);
   const offsetRef = useRef({ x: 0, y: 0 });
   const dragRef = useRef<{
@@ -445,6 +446,31 @@ const ScreenshotViewer = ({
   );
 
   const reset = useCallback(() => applyView(1, { x: 0, y: 0 }), [applyView]);
+
+  // Scale every screenshot up to the same fitted size, so low-resolution
+  // captures fill the stage just like high-resolution ones.
+  const computeFit = useCallback(() => {
+    const stage = stageRef.current;
+    const image = imgRef.current;
+    if (!stage || !image || !image.naturalWidth || !image.naturalHeight) return;
+    const factor = Math.min(
+      (stage.clientWidth * 0.92) / image.naturalWidth,
+      (stage.clientHeight * 0.88) / image.naturalHeight,
+    );
+    setFitSize({
+      width: Math.round(image.naturalWidth * factor),
+      height: Math.round(image.naturalHeight * factor),
+    });
+  }, []);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(computeFit);
+    window.addEventListener("resize", computeFit);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", computeFit);
+    };
+  }, [computeFit]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -541,7 +567,7 @@ const ScreenshotViewer = ({
       role="dialog"
       aria-modal="true"
       aria-label={`${label} — ${index + 1}`}
-      className="fixed inset-0 z-[95] select-none bg-black/95"
+      className="fixed inset-0 z-[95] select-none bg-black/40"
     >
       <div
         ref={stageRef}
@@ -560,8 +586,11 @@ const ScreenshotViewer = ({
           src={images[index]}
           alt={`${label} — ${index + 1}`}
           draggable={false}
+          onLoad={computeFit}
           className="block h-auto max-h-[88vh] w-auto max-w-[92vw] object-contain will-change-transform"
           style={{
+            width: fitSize?.width,
+            height: fitSize?.height,
             transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
             transition: dragging ? "none" : "transform 90ms ease-out",
           }}
