@@ -26,10 +26,11 @@ const APP_SCREENSHOTS = [
 
 /**
  * Web admin screenshots, in navigation order:
- * dashboard, stations, sessions, bookings, payments, customers, staff,
- * incidents, revenue report, station dashboard, station detail.
+ * sign-in, dashboard, stations, sessions, bookings, payments, customers,
+ * staff, incidents, revenue report, station dashboard, station detail.
  */
 const ADMIN_SCREENSHOTS = [
+  "admin-00-auth.png",
   "admin-01-dashboard.png",
   "admin-02-stations.png",
   "admin-03-sessions.png",
@@ -62,6 +63,9 @@ export const EV_CHARGING_SCREENSHOTS = [
   ...ADMIN_SCREENSHOTS,
   ...KIOSK_SCREENSHOTS,
 ];
+
+/** Cover image shown on the project card outside the modal. */
+export const EV_CHARGING_COVER = ADMIN_SCREENSHOTS[0];
 
 /** Grouped galleries used by the project modal. */
 export const EV_CHARGING_GALLERIES: ProjectScreenshotGallery[] = [
