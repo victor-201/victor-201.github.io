@@ -77,7 +77,8 @@ export default function FunnyThemeToggle({
     toast({
       description: description,
       className:
-        "top-0 right-0 flex fixed md:max-w-[420px] md:top-16 md:right-4",
+        "fixed left-4 right-4 top-[92px] w-auto md:left-auto md:right-4 md:top-24 md:w-full md:max-w-[420px]",
+      duration: 3000,
     });
     toggleTheme("dark", e);
   };
