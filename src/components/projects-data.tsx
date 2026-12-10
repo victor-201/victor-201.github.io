@@ -1,11 +1,12 @@
 import AceTernityLogo from "@/components/logos/aceternity";
 import { ReactNode } from "react";
 import {
+  EV_CHARGING_COVER,
   EV_CHARGING_GALLERIES,
   EV_CHARGING_SCREENSHOTS,
   type ProjectScreenshotGallery,
 } from "@/data/project-screenshots";
-import { RiNextjsFill, RiNodejsFill, RiReactjsFill, RiVuejsFill } from "react-icons/ri";
+import { RiNextjsFill, RiNodejsFill, RiReactjsFill } from "react-icons/ri";
 import {
     SiChakraui,
     SiCloudinary,
@@ -113,7 +114,7 @@ export type Project = {
 const projects: Project[] = [
     {
         id: "ev-charging",
-        src: EV_CHARGING_SCREENSHOTS[0],
+        src: EV_CHARGING_COVER,
         screenshots: EV_CHARGING_SCREENSHOTS,
         galleries: EV_CHARGING_GALLERIES,
         github: "https://github.com/Victor-201/ev-charging-orchestration-platform",
