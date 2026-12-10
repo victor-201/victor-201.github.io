@@ -364,7 +364,7 @@ const ScreenshotViewerOverlay = ({
   return createPortal(
     <div ref={rootRef} className="fixed inset-0 z-[1100]">
       <ScreenshotViewer
-        key={`${gallery.id}-${index}`}
+        key={gallery.id}
         images={gallery.images}
         index={index}
         label={`${projectTitle} — ${label}`}
@@ -378,6 +378,10 @@ const ScreenshotViewerOverlay = ({
 
 const clampNumber = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
+
+/** The viewer keeps an 80% wide stage so the zoom controls frame the shot. */
+const VIEWER_FIT_WIDTH = 0.8;
+const VIEWER_FIT_HEIGHT = 0.88;
 
 const ScreenshotViewer = ({
   images,
@@ -398,6 +402,16 @@ const ScreenshotViewer = ({
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
   const [fitSize, setFitSize] = useState<{ width: number; height: number } | null>(null);
+  const [displayedIndex, setDisplayedIndex] = useState(index);
+  const [imageReady, setImageReady] = useState(false);
+  const [frameKey, setFrameKey] = useState(0);
+  const [outgoing, setOutgoing] = useState<{
+    src: string;
+    width: number;
+    height: number;
+    scale: number;
+    offset: { x: number; y: number };
+  } | null>(null);
   const scaleRef = useRef(1);
   const offsetRef = useRef({ x: 0, y: 0 });
   const dragRef = useRef<{
@@ -454,8 +468,8 @@ const ScreenshotViewer = ({
     const image = imgRef.current;
     if (!stage || !image || !image.naturalWidth || !image.naturalHeight) return;
     const factor = Math.min(
-      (stage.clientWidth * 0.92) / image.naturalWidth,
-      (stage.clientHeight * 0.88) / image.naturalHeight,
+      (stage.clientWidth * VIEWER_FIT_WIDTH) / image.naturalWidth,
+      (stage.clientHeight * VIEWER_FIT_HEIGHT) / image.naturalHeight,
     );
     setFitSize({
       width: Math.round(image.naturalWidth * factor),
@@ -471,6 +485,74 @@ const ScreenshotViewer = ({
       window.removeEventListener("resize", computeFit);
     };
   }, [computeFit]);
+
+  // Crossfade to the next screenshot: keep the current frame visible until the
+  // incoming image is decoded, then scale/blur it away behind the new one.
+  useEffect(() => {
+    if (index === displayedIndex) return;
+    const nextSrc = images[index];
+    const preload = new Image();
+    let cancelled = false;
+    let settled = false;
+
+    const reveal = () => {
+      if (cancelled || settled) return;
+      settled = true;
+
+      const current = imgRef.current;
+      if (current) {
+        setOutgoing({
+          src: images[displayedIndex],
+          width: current.offsetWidth,
+          height: current.offsetHeight,
+          scale: scaleRef.current,
+          offset: offsetRef.current,
+        });
+      }
+
+      const stage = stageRef.current;
+      if (stage && preload.naturalWidth && preload.naturalHeight) {
+        const factor = Math.min(
+          (stage.clientWidth * VIEWER_FIT_WIDTH) / preload.naturalWidth,
+          (stage.clientHeight * VIEWER_FIT_HEIGHT) / preload.naturalHeight,
+        );
+        setFitSize({
+          width: Math.round(preload.naturalWidth * factor),
+          height: Math.round(preload.naturalHeight * factor),
+        });
+      }
+
+      scaleRef.current = 1;
+      offsetRef.current = { x: 0, y: 0 };
+      setScale(1);
+      setOffset({ x: 0, y: 0 });
+      setDragging(false);
+      setImageReady(false);
+      setDisplayedIndex(index);
+      setFrameKey((key) => key + 1);
+    };
+
+    preload.src = nextSrc;
+    preload.onload = reveal;
+    preload.onerror = reveal;
+    // decode() avoids a blank frame appearing mid-transition on slower devices.
+    if (typeof preload.decode === "function") {
+      void preload.decode().then(reveal, reveal);
+    }
+    if (preload.complete) reveal();
+
+    return () => {
+      cancelled = true;
+      preload.onload = null;
+      preload.onerror = null;
+    };
+  }, [displayedIndex, images, index]);
+
+  useEffect(() => {
+    if (!outgoing || !imageReady) return;
+    const timeout = window.setTimeout(() => setOutgoing(null), 340);
+    return () => window.clearTimeout(timeout);
+  }, [imageReady, outgoing]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -567,7 +649,7 @@ const ScreenshotViewer = ({
       role="dialog"
       aria-modal="true"
       aria-label={`${label} — ${index + 1}`}
-      className="fixed inset-0 z-[95] select-none bg-black/40"
+      className="viewer-backdrop-in fixed inset-0 z-[95] select-none bg-black/40"
     >
       <div
         ref={stageRef}
@@ -581,20 +663,49 @@ const ScreenshotViewer = ({
           scale > 1.02 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"
         }`}
       >
-        <img
-          ref={imgRef}
-          src={images[index]}
-          alt={`${label} — ${index + 1}`}
-          draggable={false}
-          onLoad={computeFit}
-          className="block h-auto max-h-[88vh] w-auto max-w-[92vw] object-contain will-change-transform"
-          style={{
-            width: fitSize?.width,
-            height: fitSize?.height,
-            transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
-            transition: dragging ? "none" : "transform 90ms ease-out",
-          }}
-        />
+        {outgoing && (
+          <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
+            <div className={imageReady ? "viewer-frame-out" : undefined}>
+              <img
+                src={outgoing.src}
+                alt=""
+                aria-hidden
+                draggable={false}
+                className="block object-contain"
+                style={{
+                  width: outgoing.width,
+                  height: outgoing.height,
+                  transform: `translate3d(${outgoing.offset.x}px, ${outgoing.offset.y}px, 0) scale(${outgoing.scale})`,
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div
+          key={frameKey}
+          className={`relative z-10 ${imageReady ? "viewer-frame-in" : ""}`}
+          style={imageReady ? undefined : { opacity: 0 }}
+        >
+          <img
+            ref={imgRef}
+            src={images[displayedIndex]}
+            alt={`${label} — ${displayedIndex + 1}`}
+            draggable={false}
+            onLoad={() => {
+              computeFit();
+              setImageReady(true);
+            }}
+            onError={() => setImageReady(true)}
+            className="block h-auto max-h-[88vh] w-auto max-w-[80vw] object-contain will-change-transform"
+            style={{
+              width: fitSize?.width,
+              height: fitSize?.height,
+              transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
+              transition: dragging ? "none" : "transform 90ms ease-out",
+            }}
+          />
+        </div>
       </div>
 
       <div className="absolute right-3 top-3 z-20 flex items-center gap-1 rounded-full border border-white/15 bg-black/60 p-1 text-white shadow-xl backdrop-blur">
@@ -637,12 +748,12 @@ const ScreenshotViewer = ({
       </div>
 
       {images.length > 1 && (
-        <>
+        <div className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-[80vw] max-w-full -translate-x-1/2">
           <button
             type="button"
             onClick={() => onNavigate(-1)}
             aria-label="Previous image"
-            className="absolute left-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white shadow-lg backdrop-blur transition hover:bg-black/70 active:scale-95 md:left-4"
+            className="pointer-events-auto absolute left-0 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white shadow-lg backdrop-blur transition hover:bg-black/70 active:scale-95"
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
@@ -650,11 +761,11 @@ const ScreenshotViewer = ({
             type="button"
             onClick={() => onNavigate(1)}
             aria-label="Next image"
-            className="absolute right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white shadow-lg backdrop-blur transition hover:bg-black/70 active:scale-95 md:right-4"
+            className="pointer-events-auto absolute right-0 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white shadow-lg backdrop-blur transition hover:bg-black/70 active:scale-95"
           >
             <ChevronRight className="h-6 w-6" />
           </button>
-        </>
+        </div>
       )}
 
       <p className="pointer-events-none absolute inset-x-0 bottom-3 z-20 text-center text-xs font-medium text-white/80">
