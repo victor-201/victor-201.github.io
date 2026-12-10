@@ -11,7 +11,7 @@ import { sleep, cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePreloader } from "./preloader";
 import { useTheme } from "next-themes";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Section, getKeyboardState } from "./animated-background-config";
 import { useSounds } from "./realtime/hooks/use-sounds";
 import { SplineErrorBoundary } from "./spline-error-boundary";
@@ -68,6 +68,34 @@ const WebGLFallback = ({ theme }: { theme?: string }) => {
   );
 };
 
+/**
+ * Section <-> URL hash mapping. The 3D keyboard reads the hash on boot so a
+ * deep link (#projects, #skills, ...) reveals the keyboard already posed for
+ * that section instead of animating through every section on the way.
+ */
+const SECTION_IDS: Record<Section, string> = {
+  hero: "home",
+  about: "about",
+  skills: "skills",
+  experience: "experience",
+  projects: "projects",
+  contact: "contact",
+};
+
+const sectionFromHash = (hash: string): Section | null => {
+  const id = hash.replace(/^#\/?/, "").split("?")[0].toLowerCase();
+  if (!id || id === "home" || id === "hero") return "hero";
+  const match = (Object.keys(SECTION_IDS) as Section[]).find(
+    (section) => SECTION_IDS[section] === id,
+  );
+  return match ?? null;
+};
+
+const getInitialSection = (): Section => {
+  if (typeof window === "undefined") return "hero";
+  return sectionFromHash(window.location.hash) ?? "hero";
+};
+
 const AnimatedBackground = () => {
   const { t } = useLocale();
   const tRef = useRef(t);
@@ -85,9 +113,10 @@ const AnimatedBackground = () => {
   const { playPressSound, playReleaseSound } = useSounds();
 
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
-  const [activeSection, setActiveSection] = useState<Section>("hero");
+  const [activeSection, setActiveSection] = useState<Section>(getInitialSection);
   const activeSectionRef = useRef(activeSection);
   activeSectionRef.current = activeSection;
+  const location = useLocation();
 
   const isDraggingRef = useRef(false);
   const lastPointerRef = useRef({ x: 0, y: 0 });
@@ -99,8 +128,12 @@ const AnimatedBackground = () => {
   const handAnimationRef = useRef<{ start: () => void; stop: () => void } | undefined>(undefined);
   const rotateKeyboardRef = useRef<gsap.core.Tween | undefined>(undefined);
   const teardownKeyboardRef = useRef<gsap.core.Tween | undefined>(undefined);
-  const timelinesRef = useRef<gsap.core.Timeline[]>([]);
+  const triggersRef = useRef<ReturnType<typeof ScrollTrigger.create>[]>([]);
   const sectionVersionRef = useRef(0);
+  const suppressSectionUntilRef = useRef(0);
+  const pendingSectionRef = useRef<Section | null>(null);
+  const drawerOpenRef = useRef(false);
+  const keyboardRevealedRef = useRef(false);
 
   const [keyboardRevealed, setKeyboardRevealed] = useState(false);
   const navigate = useNavigate();
@@ -214,108 +247,61 @@ const AnimatedBackground = () => {
 
   // --- Animation Setup Helpers ---
 
-  const createSectionTimeline = (
-    triggerId: string,
-    targetSection: Section,
-    prevSection: Section,
-    start: string = "top 50%",
-    end: string = "bottom bottom"
-  ) => {
-    if (!splineApp) return;
-    const kbd = splineApp.findObjectByName("keyboard");
-    if (!kbd) return;
+  // ScrollTrigger callbacks only report the section. The keyboard transform and
+  // the per-section actions are applied in one place (see the activeSection
+  // effect), so two sections can never open their actions at the same time.
+  const requestSection = (section: Section) => {
+    const pending = pendingSectionRef.current;
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: triggerId,
-        start,
-        end,
-        scrub: true,
-        onEnter: () => {
-          setActiveSection(targetSection);
-          const state = getKeyboardState({ section: targetSection, isMobile });
-          if (targetSection === "about") {
-            gsap.to(kbd.scale, { ...state.scale, duration: 1 });
-            gsap.to(kbd.position, { ...state.position, duration: 1 });
-            gsap.to(kbd.rotation, { ...state.rotation, duration: 1 });
-            requestAnimationFrame(() => splineApp.emitEvent('keyDown', 'drawer-button'));
-          } else {
-            if (targetSection === "contact") handAnimationRef.current?.stop();
-            if (prevSection === "about") {
-              setTimeout(() => {
-                gsap.to(kbd.scale, { ...state.scale, duration: 1 });
-                gsap.to(kbd.position, { ...state.position, duration: 1 });
-                gsap.to(kbd.rotation, { ...state.rotation, duration: 1 });
-              }, 150);
-            } else {
-              gsap.to(kbd.scale, { ...state.scale, duration: 1 });
-              gsap.to(kbd.position, { ...state.position, duration: 1 });
-              gsap.to(kbd.rotation, { ...state.rotation, duration: 1 });
-            }
-          }
-        },
-        onLeave: () => {
-          if (targetSection === "about") splineApp.emitEvent('keyUp', 'drawer-button');
-        },
-        onLeaveBack: () => {
-          setActiveSection(prevSection);
-          if (targetSection === "about") {
-            splineApp.emitEvent('keyUp', 'drawer-button');
-            setTimeout(() => {
-              const state = getKeyboardState({ section: prevSection, isMobile, });
-              gsap.to(kbd.scale, { ...state.scale, duration: 1 });
-              gsap.to(kbd.position, { ...state.position, duration: 1 });
-              gsap.to(kbd.rotation, {
-                ...state.rotation,
-                duration: 1,
-                onComplete: () => {
-                  if (activeSectionRef.current === "hero") {
-                    rotateKeyboardRef.current?.kill();
-                    const rk = gsap.to(kbd.rotation, {
-                      y: Math.PI * 2 + kbd.rotation.y,
-                      duration: 10,
-                      repeat: -1,
-                      yoyo: true,
-                      yoyoEase: true,
-                      ease: "back.inOut",
-                    });
-                    rotateKeyboardRef.current = rk;
-                  }
-                }
-              });
-            }, 150);
-          } else {
-            const state = getKeyboardState({ section: prevSection, isMobile, });
-            if (targetSection === "projects") handAnimationRef.current?.stop();
-            gsap.to(kbd.scale, { ...state.scale, duration: 1 });
-            gsap.to(kbd.position, { ...state.position, duration: 1 });
-            gsap.to(kbd.rotation, { ...state.rotation, duration: 1 });
-            if (prevSection === "about") {
-              requestAnimationFrame(() => splineApp.emitEvent('keyDown', 'drawer-button'));
-            }
-          }
-        },
-      },
-    });
-    timelinesRef.current.push(tl);
+    if (pending) {
+      // A deep link / nav click is scrolling us somewhere. Ignore every
+      // section we merely pass through and only accept the destination.
+      if (section === pending) {
+        pendingSectionRef.current = null;
+        suppressSectionUntilRef.current = 0;
+      } else if (Date.now() < suppressSectionUntilRef.current) {
+        return;
+      } else {
+        // Destination never reported (e.g. we were already inside it).
+        pendingSectionRef.current = null;
+      }
+    }
+
+    if (Date.now() < suppressSectionUntilRef.current) return;
+    setActiveSection((current) => (current === section ? current : section));
   };
 
   const setupScrollAnimations = () => {
-    if (!splineApp || !splineContainer.current) return;
-    const kbd = splineApp.findObjectByName("keyboard");
-    if (!kbd) return;
+    if (!splineApp) return;
 
-    // Initial state
-    const heroState = getKeyboardState({ section: "hero", isMobile });
-    gsap.set(kbd.scale, heroState.scale);
-    gsap.set(kbd.position, heroState.position);
+    triggersRef.current.forEach((trigger) => trigger.kill());
+    triggersRef.current = [];
 
-    // Section transitions
-    createSectionTimeline("#about", "about", "hero");
-    createSectionTimeline("#skills", "skills", "about");
-    createSectionTimeline("#experience", "experience", "skills");
-    createSectionTimeline("#projects", "projects", "experience", "top 70%");
-    createSectionTimeline("#contact", "contact", "projects", "top 30%");
+    // Swallow ScrollTrigger's initial refresh. On a deep link the page is
+    // already scrolled to its section, and without this every crossed trigger
+    // would fire onEnter (opening the drawer, starting the hand...) at once.
+    pendingSectionRef.current = activeSectionRef.current;
+    suppressSectionUntilRef.current = Date.now() + 900;
+
+    const sections: { id: string; section: Section; prev: Section; start: string }[] = [
+      { id: "about", section: "about", prev: "hero", start: "top 50%" },
+      { id: "skills", section: "skills", prev: "about", start: "top 50%" },
+      { id: "experience", section: "experience", prev: "skills", start: "top 50%" },
+      { id: "projects", section: "projects", prev: "experience", start: "top 70%" },
+      { id: "contact", section: "contact", prev: "projects", start: "top 30%" },
+    ];
+
+    sections.forEach(({ id, section, prev, start }) => {
+      const trigger = ScrollTrigger.create({
+        trigger: `#${id}`,
+        start,
+        end: "bottom bottom",
+        onEnter: () => requestSection(section),
+        onEnterBack: () => requestSection(section),
+        onLeaveBack: () => requestSection(prev),
+      });
+      triggersRef.current.push(trigger);
+    });
   };
 
   const getKeycapsAnimation = () => {
@@ -381,6 +367,7 @@ const AnimatedBackground = () => {
     let direction = 1;
 
     const start = () => {
+      clearInterval(interval);
       parent.visible = true;
       frames.forEach((f) => f!.visible = false);
       frames[0]!.visible = true;
@@ -416,10 +403,26 @@ const AnimatedBackground = () => {
 
     kbd.visible = false;
     await sleep(400);
+
+    // Read the section again after the pre-reveal pause: the visitor may have
+    // scrolled or followed a deep link while the keyboard was hidden.
+    const currentState = getKeyboardState({
+      section: activeSectionRef.current,
+      isMobile: isMobileRef.current,
+    });
+
+    // Place the keyboard at its final pose before revealing it, so a deep link
+    // never shows it sliding in from another section's orientation.
+    gsap.set(kbd.position, currentState.position);
+    if (activeSectionRef.current !== "hero") {
+      // Hero owns its rotation through the idle sway tween.
+      gsap.set(kbd.rotation, currentState.rotation);
+    }
+
     kbd.visible = true;
+    keyboardRevealedRef.current = true;
     setKeyboardRevealed(true);
 
-    const currentState = getKeyboardState({ section: activeSection, isMobile });
     gsap.fromTo(
       kbd.scale,
       { x: 0.01, y: 0.01, z: 0.01 },
@@ -429,6 +432,12 @@ const AnimatedBackground = () => {
         ease: "elastic.out(1, 0.6)",
       }
     );
+
+    // The drawer transition may have been triggered while the keyboard was
+    // hidden; re-assert the state that belongs to the active section.
+    if (drawerOpenRef.current) {
+      requestAnimationFrame(() => splineApp.emitEvent("keyDown", "drawer-button"));
+    }
 
     const allObjects = splineApp.getAllObjects();
     const keycaps = allObjects.filter((obj) => obj.name === "keycap");
@@ -477,11 +486,8 @@ const AnimatedBackground = () => {
     return () => {
       keycapAnimationsRef.current?.stop()
       handAnimationRef.current?.stop()
-      timelinesRef.current.forEach(tl => {
-        tl.scrollTrigger?.kill();
-        tl.kill();
-      });
-      timelinesRef.current = [];
+      triggersRef.current.forEach(trigger => trigger.kill());
+      triggersRef.current = [];
     }
 
   }, [splineApp, isMobile]);
@@ -645,93 +651,117 @@ const AnimatedBackground = () => {
     splineApp.setVariable("desc", bar + "   " + p + "%\n" + tRef.current("skills", selectedSkill.name + ".shortDescription"));
   }, [selectedSkill, splineApp]);
 
-  // Handle rotation and teardown animations based on active section
+  // Single owner of the keyboard pose and the per-section actions. Keeping it
+  // in one effect means a section can never leave a stale drawer/hand open and
+  // two ScrollTriggers firing in the same tick cannot fight over the keyboard.
   useEffect(() => {
     if (!splineApp) return;
     const currentVersion = ++sectionVersionRef.current;
 
+    const kbd = splineApp.findObjectByName("keyboard");
+    if (!kbd) return;
+
+    const state = getKeyboardState({
+      section: activeSection,
+      isMobile: isMobileRef.current,
+    });
+    const duration = keyboardRevealedRef.current ? 1 : 0;
+
+    if (keyboardRevealedRef.current) {
+      gsap.to(kbd.scale, { ...state.scale, duration, overwrite: "auto" });
+    }
+    gsap.to(kbd.position, { ...state.position, duration, overwrite: "auto" });
+
+    rotateKeyboardRef.current?.kill();
+    rotateKeyboardRef.current = undefined;
+
     let rotateKeyboard: gsap.core.Tween | undefined;
     let teardownKeyboard: gsap.core.Tween | undefined;
+    let contactTimer: ReturnType<typeof setTimeout> | undefined;
+    let handTimer: ReturnType<typeof setTimeout> | undefined;
 
-    const kbd = splineApp.findObjectByName("keyboard");
-
-    if (kbd) {
-      const rk = gsap.to(kbd.rotation, {
-        y: Math.PI * 2 + kbd.rotation.y,
-        duration: 10,
-        repeat: -1,
-        yoyo: true,
-        yoyoEase: true,
-        ease: "back.inOut",
-        paused: true,
-      });
-      rotateKeyboardRef.current = rk;
-      rotateKeyboard = rk;
-
-      const tk = gsap.fromTo(
-        kbd.rotation,
-        { y: 0, x: -Math.PI, z: 0 },
-        {
-          y: -Math.PI / 2,
-          duration: 5,
+    const settle = gsap.to(kbd.rotation, {
+      x: state.rotation.x,
+      y: state.rotation.y,
+      z: state.rotation.z,
+      duration,
+      overwrite: "auto",
+      onComplete: () => {
+        if (currentVersion !== sectionVersionRef.current) return;
+        if (activeSection !== "hero") return;
+        const rk = gsap.to(kbd.rotation, {
+          y: Math.PI * 2 + kbd.rotation.y,
+          duration: 10,
           repeat: -1,
           yoyo: true,
           yoyoEase: true,
-          delay: 2.5,
-          immediateRender: false,
-          paused: true,
-        }
-      );
-      teardownKeyboardRef.current = tk;
-      teardownKeyboard = tk;
+          ease: "back.inOut",
+        });
+        rotateKeyboardRef.current = rk;
+        rotateKeyboard = rk;
+      },
+    });
+
+    // Drawer: only About may keep it open.
+    if (activeSection === "about") {
+      if (!drawerOpenRef.current) {
+        drawerOpenRef.current = true;
+        requestAnimationFrame(() => {
+          if (currentVersion !== sectionVersionRef.current) return;
+          splineApp.emitEvent("keyDown", "drawer-button");
+        });
+      }
+    } else if (drawerOpenRef.current) {
+      drawerOpenRef.current = false;
+      splineApp.emitEvent("keyUp", "drawer-button");
     }
 
-    const manageAnimations = async () => {
-      if (activeSection !== "skills") {
-        splineApp.setVariable("heading", "");
-        splineApp.setVariable("desc", "");
-        setSelectedSkill(null);
-        selectedSkillRef.current = null;
-      }
+    if (activeSection !== "skills") {
+      splineApp.setVariable("heading", "");
+      splineApp.setVariable("desc", "");
+      setSelectedSkill(null);
+      selectedSkillRef.current = null;
+    }
 
-      if (activeSection === "hero") {
-        if (!keyboardRevealed) {
-          rotateKeyboard?.restart();
-        }
-        teardownKeyboard?.pause();
-      } else if (activeSection === "contact") {
-        rotateKeyboard?.pause();
-      } else {
-        rotateKeyboard?.pause();
-        teardownKeyboard?.pause();
-      }
-
-      if (activeSection === "contact") {
-        await sleep(600);
-        if (currentVersion !== sectionVersionRef.current) return;
-        teardownKeyboard?.restart();
-        keycapAnimationsRef.current?.start();
-      } else {
-        await sleep(600);
-        if (currentVersion !== sectionVersionRef.current) return;
-        teardownKeyboard?.pause();
-        keycapAnimationsRef.current?.stop();
-      }
-
-      if (activeSection === "projects") {
-        await sleep(300);
+    // Hand: only Projects.
+    if (activeSection === "projects") {
+      handTimer = setTimeout(() => {
         if (currentVersion !== sectionVersionRef.current) return;
         handAnimationRef.current?.start();
-      } else {
-        await sleep(200);
-        if (currentVersion !== sectionVersionRef.current) return;
-        handAnimationRef.current?.stop();
-      }
-    };
+      }, 300);
+    } else {
+      handAnimationRef.current?.stop();
+    }
 
-    manageAnimations();
+    // Keycaps + teardown sway: only Contact.
+    if (activeSection === "contact") {
+      contactTimer = setTimeout(() => {
+        if (currentVersion !== sectionVersionRef.current) return;
+        settle.kill();
+        teardownKeyboard = gsap.fromTo(
+          kbd.rotation,
+          { y: 0, x: -Math.PI, z: 0 },
+          {
+            y: -Math.PI / 2,
+            duration: 5,
+            repeat: -1,
+            yoyo: true,
+            yoyoEase: true,
+            delay: 2.5,
+            immediateRender: false,
+          }
+        );
+        teardownKeyboardRef.current = teardownKeyboard;
+        keycapAnimationsRef.current?.start();
+      }, 600);
+    } else {
+      keycapAnimationsRef.current?.stop();
+    }
 
     return () => {
+      if (contactTimer) clearTimeout(contactTimer);
+      if (handTimer) clearTimeout(handTimer);
+      settle.kill();
       rotateKeyboard?.kill();
       teardownKeyboard?.kill();
       rotateKeyboardRef.current?.kill();
@@ -739,12 +769,26 @@ const AnimatedBackground = () => {
       rotateKeyboardRef.current = undefined;
       teardownKeyboardRef.current = undefined;
     };
-  }, [activeSection, splineApp]);
+  }, [activeSection, splineApp, isMobile]);
 
-  // Reveal keyboard on load/route change
+  // Follow the URL first: nav links and deep links change the hash before the
+  // page finishes scrolling. Adopting the destination immediately closes the
+  // previous section's actions, and the pending marker keeps ScrollTrigger from
+  // re-opting every section we merely pass through on the way.
   useEffect(() => {
-    const hash = activeSection === "hero" ? "#" : `#${activeSection}`;
-    navigate("/" + hash, { replace: true });
+    const section = sectionFromHash(location.hash);
+    if (!section || section === activeSectionRef.current) return;
+    pendingSectionRef.current = section;
+    suppressSectionUntilRef.current = Date.now() + 2600;
+    setActiveSection(section);
+  }, [location.hash]);
+
+  // Reveal keyboard on load/route change and keep the URL in sync with it
+  useEffect(() => {
+    const hash = activeSection === "hero" ? "" : `#${SECTION_IDS[activeSection]}`;
+    if (window.location.hash !== hash) {
+      navigate("/" + hash, { replace: true });
+    }
 
     if (!splineApp || isLoading || keyboardRevealed) return;
     updateKeyboardTransform();
