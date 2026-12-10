@@ -300,63 +300,55 @@ const ProjectContents = ({ project }: { project: Project }) => {
           </>
         )}
       </div>
-      <ScreenshotLightbox
-        key={activeGallery?.id ?? "closed"}
-        gallery={activeGallery}
-        projectTitle={projectLocale?.title || project.id}
-        onClose={closeGallery}
-      />
+      {activeGallery && (
+        <ScreenshotViewerOverlay
+          key={activeGallery.id}
+          gallery={activeGallery}
+          projectTitle={projectLocale?.title || project.id}
+          onClose={closeGallery}
+        />
+      )}
     </>
   );
 };
 
-const ScreenshotLightbox = ({
+const ScreenshotViewerOverlay = ({
   gallery,
   projectTitle,
   onClose,
 }: {
-  gallery: ProjectScreenshotGallery | null;
+  gallery: ProjectScreenshotGallery;
   projectTitle: string;
   onClose: () => void;
 }) => {
   const { t } = useLocale();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
-  const label = gallery ? t("projects", `gallery.${gallery.id}`) || gallery.id : "";
-
-  const imageCount = gallery?.images.length ?? 0;
+  const [index, setIndex] = useState(0);
+  const label = t("projects", `gallery.${gallery.id}`) || gallery.id;
+  const imageCount = gallery.images.length;
 
   useEffect(() => {
-    if (!gallery) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        if (viewerIndex !== null) {
-          setViewerIndex(null);
-        } else {
-          onClose();
-        }
+        onClose();
         return;
       }
-      if (viewerIndex === null) return;
       if (event.key === "ArrowRight") {
         event.preventDefault();
-        setViewerIndex((current) => (current === null ? null : (current + 1) % imageCount));
+        setIndex((current) => (current + 1) % imageCount);
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
-        setViewerIndex((current) =>
-          current === null ? null : (current - 1 + imageCount) % imageCount,
-        );
+        setIndex((current) => (current - 1 + imageCount) % imageCount);
       }
     };
     // Capture phase so the project modal's own Escape handler does not also close.
     document.addEventListener("keydown", onKeyDown, true);
     return () => document.removeEventListener("keydown", onKeyDown, true);
-  }, [gallery, onClose, viewerIndex, imageCount]);
+  }, [onClose, imageCount]);
 
   useEffect(() => {
-    if (!gallery) return;
     // Keep the parent modal open: its outside-click listener is on document.
     const node = rootRef.current;
     if (!node) return;
@@ -367,82 +359,18 @@ const ScreenshotLightbox = ({
       node.removeEventListener("mousedown", stopPropagation);
       node.removeEventListener("touchstart", stopPropagation);
     };
-  }, [gallery]);
-
-  if (!gallery) return null;
+  }, []);
 
   return createPortal(
-    <div
-      ref={rootRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${projectTitle} — ${label}`}
-      className={`fixed inset-0 flex items-center justify-center ${
-        viewerIndex !== null ? "z-[1100]" : "z-[80]"
-      }`}
-    >
-      <button
-        type="button"
-        aria-label="Close"
-        className="absolute inset-0 h-full w-full cursor-default bg-transparent"
-        onClick={onClose}
+    <div ref={rootRef} className="fixed inset-0 z-[1100]">
+      <ScreenshotViewer
+        key={`${gallery.id}-${index}`}
+        images={gallery.images}
+        index={index}
+        label={`${projectTitle} — ${label}`}
+        onClose={onClose}
+        onNavigate={(delta) => setIndex((current) => (current + delta + imageCount) % imageCount)}
       />
-      <div className="pointer-events-auto relative flex h-[80dvh] max-h-[90%] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-transparent bg-white text-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="group absolute right-4 top-4 z-20 text-neutral-700 transition hover:text-black dark:text-neutral-300 dark:hover:text-white"
-        >
-          <X className="h-4 w-4 transition duration-200 group-hover:rotate-3 group-hover:scale-125" />
-        </button>
-        <div className="flex min-h-0 flex-1 flex-col p-3 md:p-10">
-          <div className="mb-3 min-w-0 pr-10 md:mb-5">
-            <p className="truncate text-[11px] uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-400">
-              {projectTitle}
-            </p>
-            <h3 className="truncate text-lg font-bold md:text-2xl">{label}</h3>
-          </div>
-          <div
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md border border-black/10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-white/10"
-            data-lenis-prevent
-          >
-            <div className="flex w-full flex-col items-center gap-3 p-3 md:p-4">
-              {gallery.images.map((src, index) => (
-                <button
-                  key={src}
-                  type="button"
-                  onClick={() => setViewerIndex(index)}
-                  aria-label={`${label} — ${index + 1} — ${t("projects", "screenshots") || "screenshots"}`}
-                  className="group/image relative block w-full cursor-zoom-in rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50 dark:focus-visible:ring-white/50"
-                >
-                  <img
-                    src={src}
-                    alt={`${label} — ${index + 1}`}
-                    loading="lazy"
-                    className="block h-auto w-full rounded-lg border border-black/10 bg-black/5 object-contain transition group-hover/image:brightness-105 dark:border-white/10 dark:bg-white/5"
-                  />
-                  <span className="pointer-events-none absolute inset-0 rounded-lg bg-black/0 transition group-hover/image:bg-black/10" />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-      {viewerIndex !== null && (
-        <ScreenshotViewer
-          key={`${gallery.id}-${viewerIndex}`}
-          images={gallery.images}
-          index={viewerIndex}
-          label={label}
-          onClose={() => setViewerIndex(null)}
-          onNavigate={(delta) =>
-            setViewerIndex((current) =>
-              current === null ? null : (current + delta + imageCount) % imageCount,
-            )
-          }
-        />
-      )}
     </div>,
     document.body,
   );
