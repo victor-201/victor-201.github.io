@@ -121,6 +121,52 @@
   }
 }
 
+@keyframes toast-swipe-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(calc(100% + 2rem), 0, 0) rotate(1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes toast-swipe-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  22% {
+    opacity: 1;
+    transform: translate3d(8%, -2px, 0) rotate(0.6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(100% + 2rem), -4px, 0) rotate(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes toast-swipe-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes toast-swipe-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+}
+
 @layer utilities {
   .canvas-overlay-mode {
     pointer-events: none;
