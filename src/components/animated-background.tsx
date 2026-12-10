@@ -134,6 +134,7 @@ const AnimatedBackground = () => {
   const pendingSectionRef = useRef<Section | null>(null);
   const drawerOpenRef = useRef(false);
   const keyboardRevealedRef = useRef(false);
+  const keyboardReadyRef = useRef(false);
 
   const [keyboardRevealed, setKeyboardRevealed] = useState(false);
   const navigate = useNavigate();
@@ -441,14 +442,14 @@ const AnimatedBackground = () => {
 
     const allObjects = splineApp.getAllObjects();
     const keycaps = allObjects.filter((obj) => obj.name === "keycap");
+    const desktopKeyCaps = allObjects.filter((obj) => obj.name === "keycap-desktop");
+    const mobileKeyCaps = allObjects.filter((obj) => obj.name === "keycap-mobile");
 
     await sleep(900);
 
     if (isMobile) {
-      const mobileKeyCaps = allObjects.filter((obj) => obj.name === "keycap-mobile");
       mobileKeyCaps.forEach((keycap) => { keycap.visible = true; });
     } else {
-      const desktopKeyCaps = allObjects.filter((obj) => obj.name === "keycap-desktop");
       desktopKeyCaps.forEach(async (keycap, idx) => {
         await sleep(idx * 70);
         keycap.visible = true;
@@ -465,6 +466,20 @@ const AnimatedBackground = () => {
         { y: 50, duration: 0.5, delay: 0.1, ease: "bounce.out" }
       );
     });
+
+    // Wait for the last keycap to finish dropping in before flagging the
+    // keyboard as ready. The hand typing loop (Projects) hangs off this so it
+    // never appears while the keys are still materializing.
+    const staggerCount = Math.max(
+      keycaps.length,
+      isMobile ? mobileKeyCaps.length : desktopKeyCaps.length,
+    );
+    await sleep(Math.max(0, staggerCount - 1) * 70 + 650);
+
+    keyboardReadyRef.current = true;
+    if (activeSectionRef.current === "projects") {
+      handAnimationRef.current?.start();
+    }
   };
 
   // --- Effects ---
@@ -723,12 +738,17 @@ const AnimatedBackground = () => {
       selectedSkillRef.current = null;
     }
 
-    // Hand: only Projects.
+    // Hand: only Projects, and only once the keyboard reveal has finished so
+    // the typing hand does not float over keys that are still appearing.
     if (activeSection === "projects") {
-      handTimer = setTimeout(() => {
-        if (currentVersion !== sectionVersionRef.current) return;
-        handAnimationRef.current?.start();
-      }, 300);
+      if (keyboardReadyRef.current) {
+        handTimer = setTimeout(() => {
+          if (currentVersion !== sectionVersionRef.current) return;
+          handAnimationRef.current?.start();
+        }, 300);
+      } else {
+        handAnimationRef.current?.stop();
+      }
     } else {
       handAnimationRef.current?.stop();
     }
