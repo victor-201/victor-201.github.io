@@ -7,7 +7,7 @@ export const SectionHeader = ({ id, title, desc, className }: { id: string, titl
   return (
 
     <div className={cn("top-17.5 sticky mb-96", className)}>
-      <Link to={`#${id}`}>
+      <Link to={`#${id}`} data-no-cursor-hover>
         <BoxReveal width="100%">
           <h2
             className={cn(
