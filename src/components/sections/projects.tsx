@@ -100,6 +100,7 @@ const GalleryCover = ({
       onPointerMove={handlePointerMove}
       onPointerLeave={resetPointer}
       onBlur={resetPointer}
+      data-no-cursor-hover
       aria-label={`${label} — ${gallery.images.length} ${t("projects", "screenshots") || "screenshots"}`}
       style={{ perspective: "900px" }}
       className="group relative aspect-[3/2] w-full cursor-pointer overflow-hidden rounded-lg border border-black/10 bg-black/5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/50 dark:border-white/10 dark:bg-white/5 dark:focus-visible:ring-white/50"
