@@ -23,18 +23,11 @@ export default function RootLayout() {
     }
   }, [pathname, hash]);
 
-  const isKnownPath =
-    pathname === "/" ||
-    pathname === "/resume" ||
-    pathname === "/certificates" ||
-    pathname === "/tech-stack" ||
-    pathname.startsWith("/projects/");
-
   return (
     <Providers>
       <Header />
       <Outlet />
-      {isKnownPath && <Footer />}
+      <Footer />
       <AppOverlays />
     </Providers>
   );
