@@ -66,9 +66,12 @@ function getAngle(diffX: number, diffY: number) {
  * page and the certificates page.
  */
 function getHoverTarget(el: HTMLElement) {
-  return el.closest<HTMLElement>(
+  const target = el.closest<HTMLElement>(
     '.cursor-can-hover, button, a[href], [role="button"], [role="menuitem"], [role="tab"]'
   );
+  if (!target) return null;
+  if (target.closest('[data-no-cursor-hover]')) return null;
+  return target;
 }
 
 const CURSOR_DIAMETER = 50;
