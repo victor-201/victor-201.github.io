@@ -153,9 +153,9 @@ const GalleryCover = ({
 const Modall = ({ project }: { project: Project }) => {
   const projectLocale = useProjectLocale(project);
   return (
-    <div className="flex items-center justify-center">
+    <div className="flex items-center justify-center" data-no-cursor-hover>
       <Modal>
-        <ModalTrigger className="bg-transparent flex justify-center group/modal-btn" data-no-cursor-hover>
+        <ModalTrigger className="bg-transparent flex justify-center group/modal-btn">
           <div
             className="relative w-100 h-auto rounded-lg overflow-hidden"
             style={{ aspectRatio: "3/2" }}
@@ -198,7 +198,7 @@ const ProjectContents = ({ project }: { project: Project }) => {
 
   return (
     <>
-      <h4 className="text-lg md:text-2xl text-neutral-600 dark:text-neutral-100 font-bold text-center mb-8" data-no-cursor-hover>
+      <h4 className="text-lg md:text-2xl text-neutral-600 dark:text-neutral-100 font-bold text-center mb-8">
         {projectLocale?.title}
       </h4>
       <div className="flex w-full min-w-0 flex-col md:flex-row md:justify-evenly max-w-screen overflow-hidden md:overflow-visible">
