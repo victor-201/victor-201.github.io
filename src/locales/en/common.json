@@ -105,5 +105,12 @@
     "downloadResume": "Download Resume (PDF)",
     "statusLabel": "Resume",
     "statusAuthor": "Nguyen Van Thang"
+  },
+  "notFound": {
+    "eyebrow": "Error 404",
+    "title": "Lost in space",
+    "description": "This page drifted beyond the stars. Let's get you back somewhere familiar.",
+    "backHome": "Back to Home",
+    "viewProjects": "View Projects"
   }
 }

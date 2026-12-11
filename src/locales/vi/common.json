@@ -105,5 +105,12 @@
     "downloadResume": "Tải Resume (PDF)",
     "statusLabel": "Resume",
     "statusAuthor": "Nguyễn Văn Thắng"
+  },
+  "notFound": {
+    "eyebrow": "Lỗi 404",
+    "title": "Lạc trong vũ trụ",
+    "description": "Trang này đã trôi dạt ra ngoài các vì sao. Hãy quay về nơi quen thuộc nhé.",
+    "backHome": "Về trang chủ",
+    "viewProjects": "Xem dự án"
   }
 }
