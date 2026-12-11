@@ -58,16 +58,17 @@ function getAngle(diffX: number, diffY: number) {
   return (Math.atan2(diffY, diffX) * 180) / Math.PI;
 }
 
-function getRekt(el: HTMLElement) {
-  if (el.classList.contains("cursor-can-hover"))
-    return el.getBoundingClientRect();
-  else if (el.parentElement?.classList.contains("cursor-can-hover"))
-    return el.parentElement.getBoundingClientRect();
-  else if (
-    el.parentElement?.parentElement?.classList.contains("cursor-can-hover")
-  )
-    return el.parentElement.parentElement.getBoundingClientRect();
-  return null;
+/**
+ * Resolve the interactive element the pointer is over. Walking up with
+ * `closest` means the jelly blob also snaps to buttons/links whose visual
+ * children (icons, text spans) receive the mouse event — including controls
+ * rendered inside portals such as modals, the screenshot viewer, the resume
+ * page and the certificates page.
+ */
+function getHoverTarget(el: HTMLElement) {
+  return el.closest<HTMLElement>(
+    '.cursor-can-hover, button, a[href], [role="button"], [role="menuitem"], [role="tab"]'
+  );
 }
 
 const CURSOR_DIAMETER = 50;
@@ -130,17 +131,17 @@ function ElasticCursor() {
         setCursorMoved(true);
       }
       const el = e.target as HTMLElement;
-      const hoverElemRect = getRekt(el);
-      if (hoverElemRect) {
-        const rect = el.getBoundingClientRect();
+      const hoverTarget = getHoverTarget(el);
+      if (hoverTarget) {
+        const rect = hoverTarget.getBoundingClientRect();
         setIsHovering(true);
         gsap.to(jellyRef.current, {
           rotate: 0,
           duration: 0,
         });
         gsap.to(jellyRef.current, {
-          width: el.offsetWidth + 20,
-          height: el.offsetHeight + 20,
+          width: rect.width + 20,
+          height: rect.height + 20,
           x: rect.left + rect.width / 2,
           y: rect.top + rect.height / 2,
           borderRadius: 10,

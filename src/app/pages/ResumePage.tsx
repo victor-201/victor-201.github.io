@@ -308,11 +308,11 @@ export default function ResumePage() {
         </motion.main>
       </motion.div>
 
-      <div className="fixed right-6 z-40 transition-[bottom] duration-150 print:hidden sm:right-8" style={{ bottom: `${24 + footerOverlap}px` }}>
+      <div className="fixed left-6 z-40 transition-[bottom] duration-150 print:hidden sm:left-8" style={{ bottom: `${24 + footerOverlap}px` }}>
         <button
           type="button"
           onClick={downloadResume}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-zinc-950/90 px-5 py-3 text-sm font-medium text-white shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all hover:border-[#24364b]/60 hover:bg-zinc-900 active:scale-95"
+          className="cursor-can-hover inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-zinc-950/90 px-5 py-3 text-sm font-medium text-white shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all hover:border-[#24364b]/60 hover:bg-zinc-900 active:scale-95"
           title={t("common", "resume.downloadResume")}
         >
           <Download className="h-4 w-4" />
