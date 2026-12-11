@@ -127,7 +127,7 @@ const AnimatedBackground = () => {
   const keycapAnimationsRef = useRef<{ start: () => void; stop: () => void } | undefined>(undefined);
   const handAnimationRef = useRef<{ start: () => void; stop: () => void } | undefined>(undefined);
   const rotateKeyboardRef = useRef<gsap.core.Tween | undefined>(undefined);
-  const teardownKeyboardRef = useRef<gsap.core.Tween | undefined>(undefined);
+  const contactIdleRef = useRef<gsap.core.Tween | undefined>(undefined);
   const triggersRef = useRef<ReturnType<typeof ScrollTrigger.create>[]>([]);
   const sectionVersionRef = useRef(0);
   const suppressSectionUntilRef = useRef(0);
@@ -680,7 +680,8 @@ const AnimatedBackground = () => {
       section: activeSection,
       isMobile: isMobileRef.current,
     });
-    const duration = keyboardRevealedRef.current ? 1 : 0;
+    const isContact = activeSection === "contact";
+    const duration = keyboardRevealedRef.current ? (isContact ? 1.4 : 1) : 0;
 
     if (keyboardRevealedRef.current) {
       gsap.to(kbd.scale, { ...state.scale, duration, overwrite: "auto" });
@@ -691,8 +692,7 @@ const AnimatedBackground = () => {
     rotateKeyboardRef.current = undefined;
 
     let rotateKeyboard: gsap.core.Tween | undefined;
-    let teardownKeyboard: gsap.core.Tween | undefined;
-    let contactTimer: ReturnType<typeof setTimeout> | undefined;
+    let contactIdle: gsap.core.Tween | undefined;
     let handTimer: ReturnType<typeof setTimeout> | undefined;
 
     const settle = gsap.to(kbd.rotation, {
@@ -700,20 +700,41 @@ const AnimatedBackground = () => {
       y: state.rotation.y,
       z: state.rotation.z,
       duration,
+      // Contact gets a longer, symmetric ease so the keyboard visibly flips
+      // face-up instead of snapping into the new orientation.
+      ease: isContact ? "power2.inOut" : "power1.out",
       overwrite: "auto",
       onComplete: () => {
         if (currentVersion !== sectionVersionRef.current) return;
-        if (activeSection !== "hero") return;
-        const rk = gsap.to(kbd.rotation, {
-          y: Math.PI * 2 + kbd.rotation.y,
-          duration: 10,
-          repeat: -1,
-          yoyo: true,
-          yoyoEase: true,
-          ease: "back.inOut",
-        });
-        rotateKeyboardRef.current = rk;
-        rotateKeyboard = rk;
+        if (activeSection === "hero") {
+          const rk = gsap.to(kbd.rotation, {
+            y: Math.PI * 2 + kbd.rotation.y,
+            duration: 10,
+            repeat: -1,
+            yoyo: true,
+            yoyoEase: true,
+            ease: "back.inOut",
+          });
+          rotateKeyboardRef.current = rk;
+          rotateKeyboard = rk;
+        } else if (activeSection === "contact") {
+          // Once the flip-up has finished, keep the keyboard face-up and let it
+          // breathe gently instead of flipping over again.
+          const idle = gsap.to(kbd.rotation, {
+            x: state.rotation.x + 0.05,
+            y: state.rotation.y + 0.14,
+            z: state.rotation.z + 0.035,
+            duration: 4.5,
+            repeat: -1,
+            yoyo: true,
+            yoyoEase: "sine.inOut",
+            ease: "sine.inOut",
+            overwrite: "auto",
+          });
+          contactIdleRef.current = idle;
+          contactIdle = idle;
+          keycapAnimationsRef.current?.start();
+        }
       },
     });
 
@@ -753,41 +774,21 @@ const AnimatedBackground = () => {
       handAnimationRef.current?.stop();
     }
 
-    // Keycaps + teardown sway: only Contact.
-    if (activeSection === "contact") {
-      contactTimer = setTimeout(() => {
-        if (currentVersion !== sectionVersionRef.current) return;
-        settle.kill();
-        teardownKeyboard = gsap.fromTo(
-          kbd.rotation,
-          { y: 0, x: -Math.PI, z: 0 },
-          {
-            y: -Math.PI / 2,
-            duration: 5,
-            repeat: -1,
-            yoyo: true,
-            yoyoEase: true,
-            delay: 2.5,
-            immediateRender: false,
-          }
-        );
-        teardownKeyboardRef.current = teardownKeyboard;
-        keycapAnimationsRef.current?.start();
-      }, 600);
-    } else {
+    // Keycaps float at Contact; the gentle idle sway is started by the settle
+    // tween once the flip-up has completed.
+    if (activeSection !== "contact") {
       keycapAnimationsRef.current?.stop();
     }
 
     return () => {
-      if (contactTimer) clearTimeout(contactTimer);
       if (handTimer) clearTimeout(handTimer);
       settle.kill();
       rotateKeyboard?.kill();
-      teardownKeyboard?.kill();
+      contactIdle?.kill();
       rotateKeyboardRef.current?.kill();
-      teardownKeyboardRef.current?.kill();
+      contactIdleRef.current?.kill();
       rotateKeyboardRef.current = undefined;
-      teardownKeyboardRef.current = undefined;
+      contactIdleRef.current = undefined;
     };
   }, [activeSection, splineApp, isMobile]);
 
