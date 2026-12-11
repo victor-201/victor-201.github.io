@@ -155,7 +155,7 @@ const Modall = ({ project }: { project: Project }) => {
   return (
     <div className="flex items-center justify-center">
       <Modal>
-        <ModalTrigger className="bg-transparent flex justify-center group/modal-btn">
+        <ModalTrigger className="bg-transparent flex justify-center group/modal-btn" data-no-cursor-hover>
           <div
             className="relative w-100 h-auto rounded-lg overflow-hidden"
             style={{ aspectRatio: "3/2" }}
@@ -198,7 +198,7 @@ const ProjectContents = ({ project }: { project: Project }) => {
 
   return (
     <>
-      <h4 className="text-lg md:text-2xl text-neutral-600 dark:text-neutral-100 font-bold text-center mb-8">
+      <h4 className="text-lg md:text-2xl text-neutral-600 dark:text-neutral-100 font-bold text-center mb-8" data-no-cursor-hover>
         {projectLocale?.title}
       </h4>
       <div className="flex w-full min-w-0 flex-col md:flex-row md:justify-evenly max-w-screen overflow-hidden md:overflow-visible">
