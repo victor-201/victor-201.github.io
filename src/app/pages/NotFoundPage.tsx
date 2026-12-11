@@ -29,12 +29,48 @@ const NotFoundPage = () => {
     if (theme && theme !== "dark") setTheme("dark");
   }, [theme, setTheme]);
 
+  // Keep footer visible but fixed so it doesn't push content and cause scroll.
+  useEffect(() => {
+    const prevBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const footer = document.querySelector("footer");
+    const prevFooterStyle = footer
+      ? {
+          position: footer.style.position,
+          left: footer.style.left,
+          right: footer.style.right,
+          bottom: footer.style.bottom,
+          width: footer.style.width,
+          zIndex: footer.style.zIndex,
+        }
+      : null;
+    if (footer) {
+      footer.style.position = "fixed";
+      footer.style.left = "0";
+      footer.style.right = "0";
+      footer.style.bottom = "0";
+      footer.style.width = "100%";
+      footer.style.zIndex = "50";
+    }
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      if (footer && prevFooterStyle) {
+        footer.style.position = prevFooterStyle.position;
+        footer.style.left = prevFooterStyle.left;
+        footer.style.right = prevFooterStyle.right;
+        footer.style.bottom = prevFooterStyle.bottom;
+        footer.style.width = prevFooterStyle.width;
+        footer.style.zIndex = prevFooterStyle.zIndex;
+      }
+    };
+  }, []);
+
   return (
     // Keep the 404 scene dark in both themes so the white "404" model and the
     // starfield stay readable, matching the space vibe of the homepage.
     <div className="dark">
       <SEO title={t("seo", "notFoundTitle") || "404 — Page Not Found"} />
-      <section className="relative isolate flex min-h-[calc(100dvh-var(--header-height))] w-full flex-col items-center justify-end overflow-hidden px-6 pb-10 pt-[calc(var(--header-height)+24px)] text-foreground">
+      <section className="relative isolate flex min-h-[calc(100dvh-var(--header-height))] w-full flex-col items-center justify-end overflow-hidden px-6 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-[calc(var(--header-height)+24px)] text-foreground">
         {/* Deep-space glow — the global starfield shows through behind it */}
         <div
           aria-hidden="true"
