@@ -34,7 +34,7 @@ const NotFoundPage = () => {
     // starfield stay readable, matching the space vibe of the homepage.
     <div className="dark">
       <SEO title={t("seo", "notFoundTitle") || "404 — Page Not Found"} />
-      <section className="relative isolate flex min-h-screen w-full flex-col items-center justify-end overflow-hidden px-6 pb-12 pt-[calc(var(--header-height)+40px)] text-foreground">
+      <section className="relative isolate flex min-h-[calc(100dvh-var(--header-height))] w-full flex-col items-center justify-end overflow-hidden px-6 pb-10 pt-[calc(var(--header-height)+24px)] text-foreground">
         {/* Deep-space glow — the global starfield shows through behind it */}
         <div
           aria-hidden="true"
@@ -95,7 +95,7 @@ const NotFoundPage = () => {
               {t("common", "notFound.backHome")}
             </Link>
             <Link
-              to="/projects"
+              to="/#projects"
               className="cursor-can-hover group inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-medium text-white backdrop-blur transition-colors hover:border-white/40 hover:bg-white/10"
             >
               {t("common", "notFound.viewProjects")}

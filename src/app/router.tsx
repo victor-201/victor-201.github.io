@@ -1,7 +1,6 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import RootLayout from "@/layouts/RootLayout";
 import HomePage from "./pages/HomePage";
-import ProjectsPage from "./pages/ProjectsPage";
 import ProjectDetailPage from "./pages/ProjectDetailPage";
 import TechStackPage from "./pages/TechStackPage";
 import CertificatesPage from "./pages/CertificatesPage";
@@ -15,7 +14,7 @@ export const router = createBrowserRouter([
         children: [
             { index: true, element: <HomePage /> },
             { path: "resume", element: <ResumePage /> },
-            { path: "projects", element: <ProjectsPage /> },
+            { path: "projects", element: <Navigate to="/#projects" replace /> },
             { path: "projects/:slug", element: <ProjectDetailPage /> },
             { path: "certificates", element: <CertificatesPage /> },
             { path: "tech-stack", element: <TechStackPage /> },

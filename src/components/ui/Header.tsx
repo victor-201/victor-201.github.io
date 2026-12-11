@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import React from "react";
 
 const LINKS = [
-  { name: "Projects", href: "/projects" },
+  { name: "Projects", href: "/#projects" },
   { name: "Contact", href: "/contact" },
   { name: "About", href: "/about" },
   { name: "Blog", href: "/blog" },
