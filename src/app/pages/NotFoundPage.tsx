@@ -11,7 +11,7 @@ const NotFoundPage = () => {
   const { theme, setTheme } = useTheme();
 
   // The 404 scene is a space backdrop, so keep the header, footer and page on
-  // the dark theme while it is mounted and restore the visitor's choice after.
+  // the dark theme while it is mounted and restore the visitor's choice after (no footer to avoid scroll).
   useEffect(() => {
     let previousTheme = "dark";
     try {
