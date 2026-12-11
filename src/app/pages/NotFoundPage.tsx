@@ -34,7 +34,7 @@ const NotFoundPage = () => {
     // starfield stay readable, matching the space vibe of the homepage.
     <div className="dark">
       <SEO title={t("seo", "notFoundTitle") || "404 — Page Not Found"} />
-      <section className="relative isolate flex min-h-0 flex-1 w-full flex-col items-center justify-end overflow-hidden px-6 pb-10 pt-10 text-foreground">
+      <section className="relative isolate flex min-h-[calc(100dvh-var(--header-height))] w-full flex-col items-center justify-end overflow-hidden px-6 pb-10 pt-[calc(var(--header-height)+24px)] text-foreground">
         {/* Deep-space glow — the global starfield shows through behind it */}
         <div
           aria-hidden="true"

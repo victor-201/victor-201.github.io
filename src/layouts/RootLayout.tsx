@@ -23,15 +23,18 @@ export default function RootLayout() {
     }
   }, [pathname, hash]);
 
+  const isKnownPath =
+    pathname === "/" ||
+    pathname === "/resume" ||
+    pathname === "/certificates" ||
+    pathname === "/tech-stack" ||
+    pathname.startsWith("/projects/");
+
   return (
     <Providers>
-      <div className="flex min-h-dvh flex-col">
-        <Header />
-        <main className="flex flex-1 flex-col min-h-0">
-          <Outlet />
-        </main>
-        <Footer />
-      </div>
+      <Header />
+      <Outlet />
+      {isKnownPath && <Footer />}
       <AppOverlays />
     </Providers>
   );
