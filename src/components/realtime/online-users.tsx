@@ -291,6 +291,7 @@ export const OnlineUsers = () => {
   const [unreads, setUnreads] = useState(0);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [footerLift, setFooterLift] = useState(0);
 
   useEffect(() => {
     setMounted(true);
@@ -324,6 +325,28 @@ export const OnlineUsers = () => {
     if (isOpen) document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
   }, [isOpen]);
+
+  // Lift the floating bubble (and the open panel) above the footer as it
+  // scrolls into view, so the footer never overlaps the VictorBot controls.
+  useEffect(() => {
+    if (!mounted) return;
+    const update = () => {
+      const footers = document.querySelectorAll("footer");
+      const siteFooter = footers[footers.length - 1];
+      const overlap = siteFooter
+        ? Math.max(0, window.innerHeight - siteFooter.getBoundingClientRect().top)
+        : 0;
+      setFooterLift((current) => (current === overlap ? current : overlap));
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    const raf = requestAnimationFrame(update);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [mounted]);
 
   // Welcome message
   useEffect(() => {
@@ -610,8 +633,8 @@ export const OnlineUsers = () => {
 
       <div
         ref={wrapperRef}
-        className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-[99999] flex flex-col items-end pointer-events-auto"
-        style={{ bottom: "20px", right: "20px" }}
+        className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-[99999] flex flex-col items-end pointer-events-auto transition-[bottom] duration-200 ease-out"
+        style={{ bottom: `${20 + footerLift}px`, right: "20px" }}
       >
         <AnimatePresence mode="wait" initial={false}>
           {!isOpen ? (
@@ -660,7 +683,7 @@ export const OnlineUsers = () => {
               initial="hidden"
               animate="visible"
               exit="exit"
-              style={{ transformOrigin: "bottom right", maxHeight: "min(540px, calc(100dvh - 40px))" }}
+              style={{ transformOrigin: "bottom right", maxHeight: `min(540px, calc(100dvh - ${40 + footerLift}px))` }}
               className={cn(
                 "w-[360px] sm:w-[400px] max-w-[calc(100vw-28px)]",
                 "h-[540px]",

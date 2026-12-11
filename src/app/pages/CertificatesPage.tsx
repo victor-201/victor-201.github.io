@@ -42,7 +42,7 @@ function CertificatesPage() {
       <div className="container mx-auto px-4 pt-[120px] pb-24 text-foreground md:px-[50px] xl:px-[150px]">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          className="cursor-can-hover inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           {t("common", "certificates.backHome")}
@@ -62,7 +62,7 @@ function CertificatesPage() {
           </div>
           <Link
             to="/resume"
-            className="group inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-4 py-2 text-xs text-foreground transition-colors hover:border-amber-500/40 hover:text-amber-600 dark:hover:text-amber-100"
+            className="cursor-can-hover group inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-4 py-2 text-xs text-foreground transition-colors hover:border-amber-500/40 hover:text-amber-600 dark:hover:text-amber-100"
           >
             <FileText className="h-3.5 w-3.5" />
             {t("common", "certificates.viewResume")}
