@@ -1,6 +1,5 @@
 import React from "react";
 import SmoothScroll from "@/components/smooth-scroll";
-import { cn } from "@/lib/utils";
 import AnimatedBackground from "@/components/animated-background";
 import AboutSection from "@/components/sections/about";
 import SkillsSection from "@/components/sections/skills";
@@ -16,7 +15,7 @@ function HomePage() {
             <SEO title="Nguyễn Văn Thắng — Full Stack Developer" />
             <SmoothScroll>
                 <AnimatedBackground />
-                <main className={cn("bg-slate-100 dark:bg-transparent canvas-overlay-mode")}>
+                <main className="canvas-overlay-mode">
                     <HeroSection />
                     <AboutSection />
                     <SkillsSection />

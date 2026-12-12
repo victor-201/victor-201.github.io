@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocation } from "react-router-dom";
-import Particles from "@/components/Particles";
+import SiteBackground from "@/components/site-background";
 import RemoteCursors from "@/components/realtime/remote-cursors";
 import EasterEggs from "@/components/easter-eggs";
 import ElasticCursor from "@/components/ui/ElasticCursor";
@@ -14,10 +14,7 @@ export default function AppOverlays() {
 
   return (
     <>
-      <Particles
-        className="fixed inset-0 -z-10 animate-fade-in"
-        quantity={100}
-      />
+      <SiteBackground />
       <RemoteCursors />
       {isHome && <EasterEggs />}
       <ElasticCursor />
