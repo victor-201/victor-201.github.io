@@ -168,10 +168,10 @@ const Modall = ({ project }: { project: Project }) => {
               width={300}
               height={300}
             />
-            <div className="absolute w-full h-1/2 bottom-0 left-0 bg-linear-to-t from-black via-black/85 to-transparent pointer-events-none">
-              <div className="flex flex-col h-full items-start justify-end p-6">
-                <div className="text-lg text-left">{projectLocale?.title}</div>
-                <div className="text-xs bg-white text-black rounded-lg w-fit px-2">
+            <div className="pointer-events-none absolute bottom-0 left-0 h-1/2 w-full bg-linear-to-t from-white via-white/85 to-transparent dark:from-black dark:via-black/85">
+              <div className="flex h-full flex-col items-start justify-end p-6">
+                <div className="text-left text-lg text-foreground">{projectLocale?.title}</div>
+                <div className="w-fit rounded-lg bg-foreground px-2 text-xs text-background">
                   {projectLocale?.category}
                 </div>
               </div>
