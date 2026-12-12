@@ -121,6 +121,21 @@
   }
 }
 
+@keyframes site-cloud-drift {
+  0% {
+    transform: translate3d(-2.5vw, 0, 0);
+  }
+  100% {
+    transform: translate3d(2.5vw, -10px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [style*="site-cloud-drift"] {
+    animation: none !important;
+  }
+}
+
 @keyframes toast-swipe-in {
   0% {
     opacity: 0;

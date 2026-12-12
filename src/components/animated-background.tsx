@@ -7,7 +7,7 @@ const Spline = React.lazy(() => import("@splinetool/react-spline"));
 import { SkillNames, SKILLS } from "@/lib/app-config";
 import type { Skill } from "@/lib/app-config";
 import { useLocale } from "@/locales/use-locale";
-import { sleep, cn } from "@/lib/utils";
+import { sleep } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePreloader } from "./preloader";
 import { useTheme } from "next-themes";
@@ -31,42 +31,9 @@ const checkWebGLSupport = (): boolean => {
   }
 };
 
-const WebGLFallback = ({ theme }: { theme?: string }) => {
-  const isDark = theme === "dark";
-  return (
-    <div className={cn(
-      "fixed inset-0 w-full h-full -z-50 overflow-hidden transition-colors duration-500",
-      isDark ? "bg-[#030712]" : "bg-slate-50"
-    )}>
-      {/* Space gradient */}
-      <div className={cn(
-        "absolute inset-0 transition-opacity duration-500",
-        isDark
-          ? "bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.08)_0%,transparent_70%)]"
-          : "bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.03)_0%,transparent_70%)]"
-      )} />
-      <div className={cn(
-        "absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full blur-[100px] transition-all duration-500",
-        isDark ? "bg-indigo-900/10" : "bg-indigo-200/20"
-      )} />
-      <div className={cn(
-        "absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full blur-[120px] transition-all duration-500",
-        isDark ? "bg-blue-950/15" : "bg-blue-200/30"
-      )} />
-
-      {/* Subtle pulsing stars / particles */}
-      <div className="absolute inset-0 opacity-40">
-        <div className={cn("absolute top-[15%] left-[20%] w-1.5 h-1.5 rounded-full animate-pulse", isDark ? "bg-white" : "bg-blue-400")} style={{ animationDuration: '3s' }} />
-        <div className={cn("absolute top-[35%] left-[75%] w-2 h-2 rounded-full animate-pulse", isDark ? "bg-white" : "bg-indigo-400")} style={{ animationDuration: '4s' }} />
-        <div className={cn("absolute top-[65%] left-[10%] w-1.5 h-1.5 rounded-full animate-pulse", isDark ? "bg-white" : "bg-blue-400")} style={{ animationDuration: '2.5s' }} />
-        <div className={cn("absolute top-[80%] left-[55%] w-2.5 h-2.5 rounded-full animate-pulse", isDark ? "bg-white" : "bg-indigo-400")} style={{ animationDuration: '5s' }} />
-        <div className={cn("absolute top-[48%] left-[30%] w-1.5 h-1.5 rounded-full animate-pulse", isDark ? "bg-white" : "bg-blue-400")} style={{ animationDuration: '3.5s' }} />
-        <div className={cn("absolute top-[72%] left-[88%] w-1.5 h-1.5 rounded-full animate-pulse", isDark ? "bg-white" : "bg-indigo-400")} style={{ animationDuration: '4.5s' }} />
-        <div className={cn("absolute top-[25%] left-[45%] w-1.5 h-1.5 rounded-full animate-pulse", isDark ? "bg-white" : "bg-blue-400")} style={{ animationDuration: '3s' }} />
-      </div>
-    </div>
-  );
-};
+// The site-wide SiteBackground already paints the sky, so the WebGL fallback
+// stays transparent instead of stacking a second page backdrop.
+const WebGLFallback = () => null;
 
 /**
  * Section <-> URL hash mapping. The 3D keyboard reads the hash on boot so a
@@ -816,12 +783,12 @@ const AnimatedBackground = () => {
   }, [splineApp, isLoading, activeSection]);
 
   if (!isWebGLAvailable) {
-    return <WebGLFallback theme={theme} />;
+    return <WebGLFallback />;
   }
 
   return (
     <SplineErrorBoundary
-      fallback={<WebGLFallback theme={theme} />}
+      fallback={<WebGLFallback />}
       onError={(err) => {
         console.warn("Spline/WebGL error occurred, falling back to CSS background:", err);
         setIsWebGLAvailable(false);
@@ -834,6 +801,12 @@ const AnimatedBackground = () => {
           ref={splineContainer}
           onLoad={(app: Application) => {
             setSplineApp(app);
+            try {
+              // Let the shared sky backdrop show behind the keyboard scene.
+              app.setBackgroundColor("rgba(0,0,0,0)");
+            } catch {
+              /* keep the scene's own background if the runtime rejects it */
+            }
             bypassLoading();
           }}
           scene="/assets/skills_keyboard.spline"
