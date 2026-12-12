@@ -199,12 +199,12 @@ const ProjectContents = ({ project }: { project: Project }) => {
 
   return (
     <>
-      <h4 className="text-lg md:text-2xl text-neutral-600 dark:text-neutral-100 font-bold text-center mb-8">
+      <h4 className="text-lg md:text-2xl text-foreground dark:text-neutral-100 font-bold text-center mb-8">
         {projectLocale?.title}
       </h4>
       <div className="flex w-full min-w-0 flex-col md:flex-row md:justify-evenly max-w-screen overflow-hidden md:overflow-visible">
         <div className="flex flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
-          <p className="text-sm mt-1 text-neutral-600 dark:text-neutral-500">
+          <p className="text-sm mt-1 text-muted-foreground dark:text-neutral-500">
             {t("common", "section.frontend")}
           </p>
           {project.skills.frontend?.length > 0 && (
@@ -213,7 +213,7 @@ const ProjectContents = ({ project }: { project: Project }) => {
         </div>
         {project.skills.backend?.length > 0 && (
           <div className="flex flex-col-reverse justify-center items-center gap-2 text-3xl mb-8">
-            <p className="text-sm mt-1 text-neutral-600 dark:text-neutral-500">
+            <p className="text-sm mt-1 text-muted-foreground dark:text-neutral-500">
               {t("common", "section.backend")}
             </p>
             <FloatingDock items={project.skills.backend} />

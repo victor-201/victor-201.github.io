@@ -71,7 +71,7 @@ const AboutSection = () => {
         {/* Left Column: Biography */}
         <div className="lg:col-span-6 flex flex-col justify-center items-center lg:items-start text-center lg:text-left space-y-6">
           <BlurIn delay={0.2} duration={0.8}>
-            <h3 className="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-zinc-200 tracking-tight">
+            <h3 className="text-2xl sm:text-3xl font-bold text-foreground dark:text-zinc-200 tracking-tight">
               {t("about", "name")}
             </h3>
           </BlurIn>

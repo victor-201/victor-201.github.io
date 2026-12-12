@@ -29,7 +29,7 @@ const ContactSection = () => {
               <a
                 target="_blank"
                 href={`mailto:${config.email}`}
-                className="text-gray-200 cursor-can-hover rounded-lg"
+                className="cursor-can-hover rounded-lg font-medium text-primary underline underline-offset-4 hover:text-primary/80 dark:text-sky-300 dark:hover:text-sky-200"
               >
                 {config.email}
               </a>
