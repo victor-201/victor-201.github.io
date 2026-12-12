@@ -8,9 +8,9 @@ function ProjectDetailPage() {
   return (
     <>
       <SEO title={`${slug} — Case Study`} />
-      <div className="container mx-auto px-4 pt-24 text-zinc-300">
-        <h1 className="text-4xl mb-8">Project: {slug}</h1>
-        <p className="text-zinc-500">Project detail page — coming soon.</p>
+      <div className="container mx-auto px-4 pb-24 pt-24 text-foreground">
+        <h1 className="mb-8 text-4xl">Project: {slug}</h1>
+        <p className="text-muted-foreground">Project detail page — coming soon.</p>
       </div>
     </>
   );
