@@ -97,7 +97,10 @@
     "academicRecord": "Kết quả học tập",
     "note": "Bằng tốt nghiệp do Trường Đại học Giao thông Vận tải TP.HCM (UTH) cấp.",
     "viewResume": "Xem Resume",
-    "backHome": "Về trang chủ"
+    "backHome": "Về trang chủ",
+    "flipHint": "Nhấp vào bằng để xem mặt trước/sau. Một số văn bằng chỉ có 1 mặt thì không cần lật.",
+    "flipToBack": "Xem mặt sau",
+    "flipToFront": "Xem mặt trước"
   },
   "resume": {
     "pageTitle": "Resume — Nguyễn Văn Thắng",
