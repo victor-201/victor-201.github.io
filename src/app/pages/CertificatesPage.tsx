@@ -1,14 +1,15 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowUpRight,
   Award,
-  BadgeCheck,
   CalendarDays,
   FileText,
   GraduationCap,
   Hash,
   MapPin,
+  RefreshCw,
   type LucideIcon,
 } from "lucide-react";
 import { SEO } from "@/infra/SEO";
@@ -29,6 +30,55 @@ const DETAILS: CertificateDetail[] = [
   { key: "dateIssued", valueKey: "dateValue", icon: CalendarDays },
   { key: "location", valueKey: "locationValue", icon: MapPin },
 ];
+
+type DiplomaSide = "front" | "back";
+
+function DiplomaViewer() {
+  const { t } = useLocale();
+  const [side, setSide] = useState<DiplomaSide>("front");
+  const isFront = side === "front";
+
+  const toggleSide = () => setSide((s) => (s === "front" ? "back" : "front"));
+
+  return (
+    <div className="mt-10">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+          {t("common", "certificates.official")}
+        </div>
+        <div className="flex items-center gap-2 rounded-full border border-border bg-muted/40 px-3 py-1.5 text-[11px] text-muted-foreground">
+          <RefreshCw className="h-3.5 w-3.5" />
+          <span>
+            {t("common", "certificates.flipHint")}
+          </span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={toggleSide}
+        className="group relative w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-card/60 p-2 text-left shadow-[0_20px_60px_-40px_rgba(0,0,0,0.6)] transition hover:border-amber-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 md:p-3"
+        aria-label={isFront ? "View diploma back" : "View diploma front"}
+      >
+        <img
+          src={isFront ? "/assets/certificates/diploma-front.png" : "/assets/certificates/diploma-back.png"}
+          alt={isFront ? "University diploma (front)" : "University diploma (back)"}
+          className="h-auto w-full rounded-xl object-contain"
+          loading="lazy"
+        />
+        <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm md:bottom-4 md:right-4">
+          <RefreshCw className="h-3.5 w-3.5" />
+          {isFront ? t("common", "certificates.flipToBack") : t("common", "certificates.flipToFront")}
+        </div>
+      </button>
+
+      <p className="mt-3 text-center text-[11px] text-muted-foreground">
+        {t("common", "certificates.flipHint")}
+      </p>
+    </div>
+  );
+}
 
 function CertificatesPage() {
   const { t } = useLocale();
@@ -95,49 +145,9 @@ function CertificatesPage() {
                   </p>
                 </div>
               </div>
-
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1 text-[9px] uppercase tracking-[0.18em] text-emerald-300/90">
-                <BadgeCheck className="h-3.5 w-3.5" />
-                {t("common", "certificates.status")}
-              </span>
             </div>
 
-            <div className="mt-12 text-center">
-              <p className="text-[9px] uppercase tracking-[0.35em] text-zinc-500">
-                {t("common", "certificates.awardedTo")}
-              </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-50 md:text-4xl">
-                {t("common", "certificates.recipient")}
-              </h2>
-              <p className="mt-4 text-sm text-amber-100/75 md:text-base">
-                {t("common", "certificates.degree")}
-              </p>
-            </div>
-
-            <div
-              aria-hidden="true"
-              className="my-9 flex items-center justify-center gap-3 text-amber-200/25"
-            >
-              <span className="h-px w-20 bg-current" />
-              <span className="h-1.5 w-1.5 rotate-45 border border-current" />
-              <span className="h-px w-20 bg-current" />
-            </div>
-
-            <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-              {DETAILS.map(({ key, valueKey, value, icon: Icon }) => (
-                <div key={key} className="flex items-start gap-3">
-                  <Icon className="mt-0.5 h-4 w-4 shrink-0 text-amber-200/45" />
-                  <div>
-                    <dt className="text-[9px] uppercase tracking-[0.18em] text-zinc-500">
-                      {t("common", `certificates.${key}`)}
-                    </dt>
-                    <dd className="mt-1 text-sm text-zinc-200">
-                      {value ?? t("common", `certificates.${valueKey ?? key}`)}
-                    </dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
+            <DiplomaViewer />
 
             <div className="mt-10 flex flex-col gap-4 border-t border-white/5 pt-6 text-[11px] text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-xl leading-relaxed">

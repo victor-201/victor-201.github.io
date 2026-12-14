@@ -97,7 +97,10 @@
     "academicRecord": "Academic record",
     "note": "Degree certificate issued by HCMC University of Transport (UTH), Vietnam.",
     "viewResume": "View Resume",
-    "backHome": "Back to Home"
+    "backHome": "Back to Home",
+    "flipHint": "Click the diploma to flip between front and back. Some certificates are single-sided.",
+    "flipToBack": "View back",
+    "flipToFront": "View front"
   },
   "resume": {
     "pageTitle": "Resume — Nguyen Van Thang",
