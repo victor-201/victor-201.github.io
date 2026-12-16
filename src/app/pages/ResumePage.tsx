@@ -1,11 +1,5 @@
-import { useEffect, useState } from "react";
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-} from "framer-motion";
+﻿import { useEffect, useState } from "react";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { Download } from "lucide-react";
 import { useLocale } from "@/locales/use-locale";
 import {
@@ -39,21 +33,6 @@ const projectLinks: Record<string, { label: string; href: string }[]> = {
   ],
 };
 
-// Color palette variables for the resume
-const resumeColors = {
-  primary: "rgb(30 64 175)",
-  primaryLight: "rgb(59 130 246)",
-  primaryDark: "rgb(18 52 101)",
-  accent: "rgb(168 85 247)",
-  dark: "rgb(17 24 39)",
-  darkLight: "rgb(30 41 59)",
-  medium: "rgb(100 116 139)",
-  mediumLight: "rgb(17 24 39)",
-  text: "rgb(30 41 59)",
-  textLight: "rgb(107 114 128)",
-  border: "rgb(203 213 225)",
-};
-
 export default function ResumePage() {
   const { t } = useLocale();
   const [footerOverlap, setFooterOverlap] = useState(0);
@@ -68,7 +47,9 @@ export default function ResumePage() {
     const handleScroll = () => {
       const footers = document.querySelectorAll("footer");
       const siteFooter = footers[footers.length - 1];
-      setFooterOverlap(siteFooter ? Math.max(0, window.innerHeight - siteFooter.getBoundingClientRect().top) : 0);
+      setFooterOverlap(
+        siteFooter ? Math.max(0, window.innerHeight - siteFooter.getBoundingClientRect().top) : 0
+      );
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -168,16 +149,16 @@ export default function ResumePage() {
     <div className="resume-page-wrapper relative min-h-screen bg-transparent pb-24 pt-[100px] print:min-h-0 print:bg-white print:p-0">
       <style>{`
         :root {
-          --cv-primary: ${resumeColors.primary};
-          --cv-primary-light: ${resumeColors.primaryLight};
-          --cv-primary-dark: ${resumeColors.primaryDark};
-          --cv-accent: ${resumeColors.accent};
-          --cv-dark: ${resumeColors.dark};
-          --cv-dark-light: ${resumeColors.darkLight};
-          --cv-medium: ${resumeColors.medium};
-          --cv-text: ${resumeColors.text};
-          --cv-text-light: ${resumeColors.textLight};
-          --cv-border: ${resumeColors.border};
+          --cv-primary: rgb(30 64 175);
+          --cv-primary-light: rgb(59 130 246);
+          --cv-primary-dark: rgb(18 52 101);
+          --cv-accent: rgb(168 85 247);
+          --cv-dark: rgb(17 24 39);
+          --cv-dark-light: rgb(30 41 59);
+          --cv-medium: rgb(100 116 139);
+          --cv-text: rgb(30 41 59);
+          --cv-text-light: rgb(107 114 128);
+          --cv-border: rgb(203 213 225);
         }
 
         @media print {
@@ -321,11 +302,11 @@ export default function ResumePage() {
         .cv-doc a:focus-visible { outline: 2px solid var(--cv-primary); outline-offset: 2px; }
       `}</style>
 
-      <motion-div
+      <motion.div
         className="cv-fall-path"
         style={{ x: enterX, y: enterY, rotate: rot, rotateX: rotX, rotateY: rotY, scale }}
       >
-        <motion-main
+        <motion.main
           id="cv"
           className="cv-doc"
           style={{ transformOrigin: "50% 0%", transformPerspective: 2400, rotateX: sway }}
@@ -340,7 +321,7 @@ export default function ResumePage() {
               <span aria-hidden="true"> | </span>
               <span>{personal.location}</span>
             </div>
-            <div style={{ fontSize: '9pt', color: var(--cv-text-light), marginTop: '8px' }}>
+            <div style={{ fontSize: '9pt', color: 'rgb(107 114 128)', marginTop: '8px' }}>
               <a href={personal.github.url} target="_blank" rel="noreferrer">
                 github.com/Victor-201
               </a>
@@ -411,7 +392,7 @@ export default function ResumePage() {
                 <p key={group.category}>
                   <strong>{group.category}:</strong> {group.items.map((item) => (
                     <span key={item}>{item}</span>
-                  )}.</span>
+                  ))}</p>
                 </p>
               ))}
             </div>
@@ -427,8 +408,8 @@ export default function ResumePage() {
               {education.degree} · GPA: {education.gpa} · {education.graduationNote}
             </p>
           </section>
-        </motion-main>
-      </motion-div>
+        </motion.main>
+      </motion.div>
 
       <div
         className="fixed left-4 z-40 transition-[bottom] duration-150 print:hidden sm:left-8"

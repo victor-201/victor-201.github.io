@@ -133,8 +133,8 @@ export const skills: { category: string; items: string[] }[] = [
   {
     category: "DevOps & Tools",
     items: ["Docker", "GitHub Actions", "Render", "Cloudflare Pages", "Jest", "Supertest", "Git", "Postman"],
-  },
-};
+  }
+];
 
 // Resume Download
 export const cvFile = {
