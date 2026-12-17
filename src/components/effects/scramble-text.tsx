@@ -16,6 +16,7 @@ import {
 const SET = "/\\X<>+-=[]01";
 const RUN_CLASS = "scramble-run";
 const CELL_CLASS = "scramble-cell";
+const MEASURE_CLASS = "scramble-measure";
 const STYLE_ID = "scramble-text-style";
 
 function ensureStyles() {
@@ -23,9 +24,12 @@ function ensureStyles() {
   if (document.getElementById(STYLE_ID)) return;
   const style = document.createElement("style");
   style.id = STYLE_ID;
+  // The source uses -2px/2px on ~76px text. Scale by em so small labels get a
+  // proportional fringe instead of overlapping neighbouring glyphs.
   style.textContent = `
 .${CELL_CLASS}{display:inline-block;text-align:center;white-space:pre}
-.${RUN_CLASS}{text-shadow:-2px 0 #4fe0e8,2px 0 #f5cc55}
+.${RUN_CLASS}{text-shadow:-0.03em 0 #4fe0e8,0.03em 0 #f5cc55}
+.${MEASURE_CLASS}{position:absolute;visibility:hidden;white-space:pre;pointer-events:none}
 `;
   document.head.appendChild(style);
 }
@@ -44,6 +48,7 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
   ({ text, className, as = "span", onPointerEnter, onFocus, onClick, ...rest }, ref) => {
     const hostRef = useRef<HTMLElement | null>(null);
     const cellsRef = useRef<HTMLSpanElement[]>([]);
+    const measurerRef = useRef<HTMLSpanElement | null>(null);
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const generationRef = useRef(0);
 
@@ -58,16 +63,32 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
       }
     }, []);
 
+    // Measure with a hidden span so the visible text is never disturbed.
+    // Each cell is widened to fit the widest possible scramble character, which
+    // prevents random glyphs from spilling into (and overlapping) neighbours.
     const applyWidths = useCallback(() => {
       const host = hostRef.current;
-      if (!host || typeof window === "undefined") return;
+      const measurer = measurerRef.current;
+      if (!host || !measurer || typeof window === "undefined") return;
+
       const size = Number.parseFloat(window.getComputedStyle(host).fontSize);
       if (!Number.isFinite(size) || size <= 0) return;
+
+      const measure = (char: string) => {
+        measurer.textContent = char;
+        return measurer.getBoundingClientRect().width;
+      };
+
+      let widest = 0;
+      for (const char of SET) widest = Math.max(widest, measure(char));
+      for (const char of chars) widest = Math.max(widest, measure(char));
+
+      const width = widest > 0 ? `${widest / size}em` : "";
+      measurer.textContent = "";
       cellsRef.current.forEach((cell) => {
-        const width = cell.getBoundingClientRect().width / size;
-        if (Number.isFinite(width) && width > 0) cell.style.width = `${width}em`;
+        cell.style.width = width;
       });
-    }, []);
+    }, [chars]);
 
     const show = useCallback(
       (done: number) => {
@@ -139,6 +160,13 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
       stopScrambleSound();
       host.textContent = "";
       host.setAttribute("aria-label", text);
+
+      const measurer = document.createElement("span");
+      measurer.className = MEASURE_CLASS;
+      measurer.setAttribute("aria-hidden", "true");
+      host.appendChild(measurer);
+      measurerRef.current = measurer;
+
       cellsRef.current = chars.map((char) => {
         const cell = document.createElement("span");
         cell.textContent = char;
