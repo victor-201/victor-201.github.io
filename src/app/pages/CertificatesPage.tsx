@@ -1,87 +1,151 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Award,
-  CalendarDays,
-  FileText,
-  GraduationCap,
-  Hash,
-  MapPin,
-  RefreshCw,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight, FileText } from "lucide-react";
 import { SEO } from "@/infra/SEO";
 import { useLocale } from "@/locales/use-locale";
+import "./certificates-layout.css";
 
-interface CertificateDetail {
-  key: string;
-  valueKey?: string;
-  value?: string;
-  icon: LucideIcon;
+type MediaRole = "content" | "cover" | "certificate";
+
+interface CertificateMedia {
+  src: string;
+  role: MediaRole;
+  alt: string;
 }
 
-const DETAILS: CertificateDetail[] = [
-  { key: "classification", valueKey: "classificationValue", icon: Award },
-  { key: "gpa", value: "3.36 / 4.0", icon: GraduationCap },
-  { key: "cohort", value: "2022 – 2026", icon: CalendarDays },
-  { key: "certificateNo", value: "UTH.26-CN 000010", icon: Hash },
-  { key: "dateIssued", valueKey: "dateValue", icon: CalendarDays },
-  { key: "location", valueKey: "locationValue", icon: MapPin },
-];
+interface CertificateHighlight {
+  key: string;
+  label: string;
+  value: string;
+}
 
-type DiplomaSide = "front" | "back";
+interface CertificateDocument {
+  id: string;
+  category: "degree" | "certificate";
+  title: string;
+  issuer: string;
+  recipient: string;
+  media: CertificateMedia[];
+  highlights: CertificateHighlight[];
+  meta: {
+    issuedYear?: number;
+    gpaValue?: number;
+    gpaScale?: number;
+    validThroughYear?: number;
+  };
+}
 
-function DiplomaViewer() {
-  const { t } = useLocale();
-  const [side, setSide] = useState<DiplomaSide>("front");
-  const isFront = side === "front";
+const parseDMY = (value: string) => {
+  const [day, month, year] = value.split("/").map(Number);
+  return new Date(year, month - 1, day);
+};
 
-  const toggleSide = () => setSide((s) => (s === "front" ? "back" : "front"));
+const format = (template: string, values: Record<string, string>) =>
+  template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
 
+function ZoomIcon() {
   return (
-    <div className="mt-10">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-          {t("common", "certificates.official")}
-        </div>
-        <div className="flex items-center gap-2 rounded-full border border-border bg-muted/40 px-3 py-1.5 text-[11px] text-muted-foreground">
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>
-            {t("common", "certificates.flipHint")}
-          </span>
-        </div>
-      </div>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l5 5M11 8v6M8 11h6" />
+    </svg>
+  );
+}
 
-      <button
-        type="button"
-        onClick={toggleSide}
-        className="group relative w-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-card/60 p-2 text-left shadow-[0_20px_60px_-40px_rgba(0,0,0,0.6)] transition hover:border-amber-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60 md:p-3"
-        aria-label={isFront ? "View diploma back" : "View diploma front"}
-      >
-        <img
-          src={isFront ? "/assets/certificates/diploma-front.png" : "/assets/certificates/diploma-back.png"}
-          alt={isFront ? "University diploma (front)" : "University diploma (back)"}
-          className="h-auto w-full rounded-xl object-contain"
-          loading="lazy"
-        />
-        <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-2 rounded-full bg-black/60 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-sm md:bottom-4 md:right-4">
-          <RefreshCw className="h-3.5 w-3.5" />
-          {isFront ? t("common", "certificates.flipToBack") : t("common", "certificates.flipToFront")}
-        </div>
-      </button>
-
-      <p className="mt-3 text-center text-[11px] text-muted-foreground">
-        {t("common", "certificates.flipHint")}
-      </p>
+function Strip({ title, state, children }: { title: string; state: string; children: ReactNode }) {
+  return (
+    <div className="cl-strip">
+      <h3>
+        <span>{title}</span>
+        <em>{state}</em>
+      </h3>
+      {children}
     </div>
   );
 }
 
 function CertificatesPage() {
   const { t } = useLocale();
+  const docs = t("certificates", "documents") as CertificateDocument[];
+  const [views, setViews] = useState<Record<string, MediaRole>>({});
+  const [lbIndex, setLbIndex] = useState<number | null>(null);
+  const flipRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const lbRef = useRef<HTMLDivElement>(null);
+  const lbCloseRef = useRef<HTMLButtonElement>(null);
+  const lastFocusRef = useRef<HTMLElement | null>(null);
+  const viewsRef = useRef(views);
+  viewsRef.current = views;
+
+  const roleOf = (doc: CertificateDocument) => views[doc.id] ?? doc.media[0].role;
+  const setView = (id: string, role: MediaRole) =>
+    setViews((prev) => ({ ...prev, [id]: role }));
+
+  const openLb = (index: number) => {
+    lastFocusRef.current = document.activeElement as HTMLElement | null;
+    setLbIndex(index);
+  };
+  const closeLb = () => {
+    setLbIndex(null);
+    lastFocusRef.current?.focus();
+  };
+  const stepLb = (direction: number) => {
+    if (lbIndex === null) return;
+    const doc = docs[lbIndex];
+    if (doc.media.length < 2) return;
+    const roles = doc.media.map((media) => media.role);
+    const current = viewsRef.current[doc.id] ?? doc.media[0].role;
+    const next = roles[(roles.indexOf(current) + direction + roles.length) % roles.length];
+    setView(doc.id, next);
+  };
+
+  useEffect(() => {
+    if (lbIndex === null) return;
+    lbCloseRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeLb();
+      else if (event.key === "ArrowLeft") stepLb(-1);
+      else if (event.key === "ArrowRight") stepLb(1);
+      else if (event.key === "Tab") {
+        const buttons = Array.from(
+          lbRef.current?.querySelectorAll<HTMLButtonElement>("button:not([hidden])") ?? [],
+        );
+        if (!buttons.length) return;
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  });
+
+  useEffect(() => {
+    if (lbIndex === null) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [lbIndex]);
+
+  const lbDoc = lbIndex !== null ? docs[lbIndex] : null;
+  const lbRole = lbDoc ? roleOf(lbDoc) : null;
+  const lbMedia = lbDoc
+    ? (lbDoc.media.find((media) => media.role === lbRole) ?? lbDoc.media[0])
+    : null;
 
   return (
     <>
@@ -89,100 +153,298 @@ function CertificatesPage() {
         title={t("seo", "certificatesPageTitle")}
         description={t("seo", "certificatesPageDescription")}
       />
-      <div className="container mx-auto px-4 pt-[120px] pb-24 text-foreground md:px-[50px] xl:px-[150px]">
-        <Link
-          to="/"
-          className="cursor-can-hover inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          {t("common", "certificates.backHome")}
-        </Link>
-
-        <div className="mt-8 flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.32em] text-amber-600/70 dark:text-amber-200/60">
-              {t("common", "certificates.eyebrow")}
-            </p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
-              {t("common", "certificates.pageTitle")}
-            </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              {t("common", "certificates.subtitle")}
-            </p>
-          </div>
+      <div className="px-4 pb-24 pt-[120px] text-foreground sm:px-6">
+        <div className="mx-auto flex max-w-[72rem] flex-wrap items-center justify-between gap-3">
+          <Link
+            to="/"
+            className="cursor-can-hover inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            {t("common", "certificates.backHome")}
+          </Link>
           <Link
             to="/resume"
-            className="cursor-can-hover group inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-4 py-2 text-xs text-foreground transition-colors hover:border-amber-500/40 hover:text-amber-600 dark:hover:text-amber-100"
+            className="cursor-can-hover inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             <FileText className="h-3.5 w-3.5" />
             {t("common", "certificates.viewResume")}
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
-        <article className="relative mt-10 overflow-hidden rounded-3xl border border-amber-200/15 bg-gradient-to-br from-zinc-900 via-zinc-950 to-black p-[6px] shadow-[0_40px_120px_-60px_rgba(251,191,36,0.45)]">
+        <div className="cl" id="cl">
+          <section className="cl-intro">
+            <h1>{t("certificates", "layoutTitle")}</h1>
+            <p>{t("certificates", "layoutLead")}</p>
+          </section>
+
+          <div>
+            {docs.map((doc, index) => {
+              const multi = doc.media.length > 1;
+              const role = roleOf(doc);
+              const faceIndex = doc.media.findIndex((media) => media.role === role);
+              const values = Object.fromEntries(
+                doc.highlights.map((item) => [item.key, item.value]),
+              );
+
+              const gpaPercent = doc.meta.gpaValue
+                ? (doc.meta.gpaValue / (doc.meta.gpaScale ?? 4)) * 100
+                : 0;
+              const years = values.academicYear?.match(/\d{4}/g)?.map(Number) ?? [];
+              const academicYears: number[] = [];
+              for (let year = years[0]; year <= years[years.length - 1]; year++) {
+                academicYears.push(year);
+              }
+
+              const issued = values.issuedDate ? parseDMY(values.issuedDate) : null;
+              const until = values.validThrough ? parseDMY(values.validThrough) : null;
+              const now = new Date();
+              const validityPercent =
+                issued && until
+                  ? Math.max(0, Math.min(100, ((now.getTime() - issued.getTime()) / (until.getTime() - issued.getTime())) * 100))
+                  : 0;
+
+              return (
+                <section
+                  key={doc.id}
+                  className={`cl-doc cl-doc--${doc.category}`}
+                  id={doc.id}
+                  aria-labelledby={`${doc.id}-t`}
+                >
+                  <div className="cl-stage">
+                    <div className="cl-mat">
+                      <div
+                        ref={(node) => {
+                          flipRefs.current[doc.id] = node;
+                        }}
+                        className={`cl-flip${multi ? "" : " cl-flip--single"}`}
+                        data-view={faceIndex === 1 ? "back" : "front"}
+                      >
+                        {doc.media.map((media, mediaIndex) => (
+                          <button
+                            key={media.src}
+                            type="button"
+                            className={`cl-face${multi && mediaIndex === 1 ? " cl-face--back" : ""}`}
+                            onClick={() => openLb(index)}
+                            aria-hidden={mediaIndex !== faceIndex}
+                            inert={mediaIndex !== faceIndex}
+                          >
+                            <img
+                              src={media.src}
+                              alt={media.alt}
+                              decoding="async"
+                              onLoad={
+                                mediaIndex === 0
+                                  ? (event) =>
+                                      flipRefs.current[doc.id]?.style.setProperty(
+                                        "--ar",
+                                        String(
+                                          event.currentTarget.naturalWidth /
+                                            event.currentTarget.naturalHeight,
+                                        ),
+                                      )
+                                  : undefined
+                              }
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="cl-viewbar">
+                      {multi ? (
+                        <div className="cl-seg" role="group">
+                          {doc.media.map((media) => (
+                            <button
+                              key={media.role}
+                              type="button"
+                              aria-pressed={media.role === role}
+                              onClick={() => setView(doc.id, media.role)}
+                            >
+                              {t("certificates", `roles.${media.role}`)}
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <span />
+                      )}
+                      <button
+                        type="button"
+                        className="cl-zoom"
+                        onClick={() => openLb(index)}
+                        aria-label={`${t("certificates", "zoom")}: ${doc.title}`}
+                      >
+                        <ZoomIcon />
+                        <span>{t("certificates", "zoom")}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="cl-info">
+                    <p className="cl-cat">
+                      <i />
+                      <span>{t("certificates", `category.${doc.category}`)}</span>
+                    </p>
+                    <h2 id={`${doc.id}-t`}>{doc.title}</h2>
+                    <p className="cl-issuer">{doc.issuer}</p>
+                    <p className="cl-to">
+                      {t("certificates", "to")} {doc.recipient}
+                    </p>
+
+                    <dl className="cl-hl">
+                      {doc.highlights.map((item) => (
+                        <div key={item.key}>
+                          <dt>{item.label}</dt>
+                          <dd>
+                            {item.key === "gpa" && item.value.includes("/") ? (
+                              <>
+                                {item.value.split("/")[0].trim()}
+                                <small>/ {item.value.split("/")[1].trim()}</small>
+                              </>
+                            ) : (
+                              item.value
+                            )}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+
+                    {doc.meta.gpaValue && (
+                      <Strip
+                        title={t("certificates", "gpaTitle")}
+                        state={`${Math.round(gpaPercent)}%`}
+                      >
+                        <div className="cl-track">
+                          <span className="cl-fill" style={{ width: `${gpaPercent}%` }} />
+                        </div>
+                        <ol className="cl-ends">
+                          <li>0</li>
+                          <li>{(doc.meta.gpaScale ?? 4).toFixed(1)}</li>
+                        </ol>
+                      </Strip>
+                    )}
+
+                    {values.academicYear && academicYears.length > 0 && (
+                      <Strip
+                        title={t("certificates", "studyTitle")}
+                        state={values.academicYear}
+                      >
+                        <div className="cl-track">
+                          <span className="cl-fill" style={{ width: "100%" }} />
+                        </div>
+                        <ol className="cl-ends">
+                          {academicYears.map((year) => (
+                            <li key={year}>{year}</li>
+                          ))}
+                        </ol>
+                        <p className="cl-note">
+                          {format(t("certificates", "graduated"), {
+                            year: values.graduationYear ?? String(academicYears.at(-1)),
+                          })}
+                        </p>
+                      </Strip>
+                    )}
+
+                    {issued && until && (
+                      <Strip
+                        title={t("certificates", "validTitle")}
+                        state={
+                          now > until
+                            ? t("certificates", "expired")
+                            : now < issued
+                              ? t("certificates", "upcoming")
+                              : t("certificates", "valid")
+                        }
+                      >
+                        <div className="cl-track">
+                          <span className="cl-fill" style={{ width: `${validityPercent}%` }} />
+                          <span className="cl-pin" style={{ left: `${validityPercent}%` }} />
+                        </div>
+                        <ol className="cl-ends">
+                          <li>{values.issuedDate}</li>
+                          <li>{values.validThrough}</li>
+                        </ol>
+                        {now >= issued && now <= until && (
+                          <p className="cl-note">
+                            {t("certificates", "today")} ·{" "}
+                            {format(t("certificates", "left"), {
+                              time: (() => {
+                                const remaining = Math.floor(
+                                  (until.getTime() - now.getTime()) / 86400000 / 30.4375,
+                                );
+                                const yearsLeft = Math.floor(remaining / 12);
+                                const monthsLeft = remaining % 12;
+                                const parts = [
+                                  yearsLeft > 0
+                                    ? format(
+                                        t("certificates", yearsLeft === 1 ? "yearOne" : "yearMany"),
+                                        { n: String(yearsLeft) },
+                                      )
+                                    : "",
+                                  monthsLeft > 0
+                                    ? format(
+                                        t("certificates", monthsLeft === 1 ? "monthOne" : "monthMany"),
+                                        { n: String(monthsLeft) },
+                                      )
+                                    : "",
+                                ].filter(Boolean);
+                                return parts.length
+                                  ? parts.join(" ")
+                                  : t("certificates", "lessThanMonth");
+                              })(),
+                            })}
+                          </p>
+                        )}
+                      </Strip>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        </div>
+
+        <div
+          ref={lbRef}
+          className="cl-lb"
+          id="cl-lb"
+          role="dialog"
+          aria-modal="true"
+          hidden={lbIndex === null}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeLb();
+          }}
+        >
+          <div className="cl-lb__top">
+            <span>
+              {lbDoc?.title} • {lbMedia ? t("certificates", `roles.${lbMedia.role}`) : ""}
+            </span>
+            <button ref={lbCloseRef} type="button" onClick={closeLb}>
+              {t("certificates", "close")}
+            </button>
+          </div>
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-80"
-            style={{
-              background:
-                "radial-gradient(60% 55% at 50% 0%, rgba(251,191,36,0.10), transparent 70%), radial-gradient(45% 45% at 100% 100%, rgba(251,191,36,0.06), transparent 70%)",
+            className="cl-lb__img"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) closeLb();
             }}
-          />
-
-          <div className="relative rounded-[20px] border border-white/10 bg-zinc-950/60 px-6 py-9 md:px-12 md:py-14">
-            <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-              <div className="flex items-center gap-4">
-                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-amber-200/25 bg-amber-200/5 text-amber-200/80">
-                  <GraduationCap className="h-6 w-6" />
-                </div>
-                <div>
-                  <p className="text-[9px] uppercase tracking-[0.28em] text-amber-200/50">
-                    {t("common", "certificates.official")}
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-zinc-200">
-                    {t("common", "certificates.institution")}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <DiplomaViewer />
-
-            <div className="mt-10 flex flex-col gap-4 border-t border-white/5 pt-6 text-[11px] text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-xl leading-relaxed">
-                {t("common", "certificates.note")}
-              </p>
-              <p className="shrink-0 uppercase tracking-[0.2em] text-zinc-600">
-                {t("common", "certificates.institutionShort")}
-              </p>
-            </div>
+          >
+            {lbMedia && <img src={lbMedia.src} alt={lbMedia.alt} />}
           </div>
-        </article>
-
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-border bg-muted/30 p-5">
-            <p className="text-[9px] uppercase tracking-[0.22em] text-muted-foreground">
-              {t("common", "certificates.academicRecord")}
-            </p>
-            <p className="mt-2 text-sm text-foreground">
-              {t("common", "certificates.classification")}:{" "}
-              <span className="text-amber-600 dark:text-amber-100/90">
-                {t("common", "certificates.classificationValue")}
-              </span>
-            </p>
-          </div>
-          <div className="rounded-2xl border border-border bg-muted/30 p-5">
-            <p className="text-[9px] uppercase tracking-[0.22em] text-muted-foreground">
-              {t("common", "certificates.gpa")}
-            </p>
-            <p className="mt-2 text-sm text-foreground">3.36 / 4.0</p>
-          </div>
-          <div className="rounded-2xl border border-border bg-muted/30 p-5">
-            <p className="text-[9px] uppercase tracking-[0.22em] text-muted-foreground">
-              {t("common", "certificates.cohort")}
-            </p>
-            <p className="mt-2 text-sm text-foreground">2022 – 2026</p>
+          <div className="cl-lb__nav">
+            <button
+              type="button"
+              onClick={() => stepLb(-1)}
+              hidden={!lbDoc || lbDoc.media.length < 2}
+            >
+              {t("certificates", "prev")}
+            </button>
+            <button
+              type="button"
+              onClick={() => stepLb(1)}
+              hidden={!lbDoc || lbDoc.media.length < 2}
+            >
+              {t("certificates", "next")}
+            </button>
           </div>
         </div>
       </div>

@@ -1,0 +1,81 @@
+{
+  "layoutTitle": "Degrees and certificates",
+  "layoutLead": "Education and professional credentials of Nguyen Van Thang, with scans of the originals.",
+  "category": {
+    "degree": "Degree",
+    "certificate": "Certificate"
+  },
+  "to": "Awarded to",
+  "roles": {
+    "content": "Content",
+    "cover": "Cover",
+    "certificate": "Certificate"
+  },
+  "zoom": "Enlarge",
+  "close": "Close",
+  "prev": "Previous",
+  "next": "Next",
+  "gpaTitle": "GPA on a 4.0 scale",
+  "studyTitle": "Study period",
+  "graduated": "Graduated in {year}",
+  "validTitle": "Certificate validity",
+  "valid": "Valid",
+  "expired": "Expired",
+  "upcoming": "Not yet valid",
+  "left": "{time} left",
+  "lessThanMonth": "less than a month",
+  "yearOne": "{n} year",
+  "yearMany": "{n} years",
+  "monthOne": "{n} month",
+  "monthMany": "{n} months",
+  "today": "Today",
+  "documents": [
+    {
+      "id": "bachelor-it-uth-2026",
+      "category": "degree",
+      "title": "Bachelor of Information Technology",
+      "issuer": "University of Transport Ho Chi Minh City (UTH)",
+      "recipient": "Nguyen Van Thang",
+      "media": [
+        {
+          "src": "/assets/certificates/diploma-front.png",
+          "role": "content",
+          "alt": "Content page of Bachelor of Information Technology degree awarded to Nguyen Van Thang by the University of Transport Ho Chi Minh City"
+        },
+        {
+          "src": "/assets/certificates/diploma-back.png",
+          "role": "cover",
+          "alt": "Cover of Bachelor of Information Technology degree from the University of Transport Ho Chi Minh City"
+        }
+      ],
+      "highlights": [
+        { "key": "classification", "label": "Classification", "value": "Very Good" },
+        { "key": "gpa", "label": "GPA", "value": "3.36 / 4.0" },
+        { "key": "academicYear", "label": "Academic Year", "value": "2022 – 2026" },
+        { "key": "graduationYear", "label": "Graduation Year", "value": "2026" }
+      ],
+      "meta": { "issuedYear": 2026, "gpaValue": 3.36, "gpaScale": 4.0 }
+    },
+    {
+      "id": "gemini-certified-student-2026",
+      "category": "certificate",
+      "title": "Gemini Certified Student",
+      "issuer": "Google for Education",
+      "recipient": "Nguyen Van Thang",
+      "media": [
+        {
+          "src": "/assets/certificates/gemini-cert.jpg",
+          "role": "certificate",
+          "alt": "Gemini Certified Student certificate awarded to Nguyen Van Thang by Google for Education"
+        }
+      ],
+      "highlights": [
+        { "key": "level", "label": "Level", "value": "University" },
+        { "key": "domain", "label": "Domain", "value": "Google AI Applications" },
+        { "key": "issuedDate", "label": "Issued Date", "value": "10/02/2026" },
+        { "key": "validThrough", "label": "Valid Through", "value": "10/02/2029" }
+      ],
+      "meta": { "issuedYear": 2026, "validThroughYear": 2029 }
+    }
+  ]
+}

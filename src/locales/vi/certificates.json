@@ -1,0 +1,81 @@
+{
+  "layoutTitle": "Văn bằng và chứng chỉ",
+  "layoutLead": "Học vấn và chứng nhận chuyên môn của Nguyễn Văn Thắng, kèm ảnh chụp bản gốc.",
+  "category": {
+    "degree": "Văn bằng",
+    "certificate": "Chứng chỉ"
+  },
+  "to": "Cấp cho",
+  "roles": {
+    "content": "Nội dung",
+    "cover": "Bìa",
+    "certificate": "Chứng chỉ"
+  },
+  "zoom": "Phóng to",
+  "close": "Đóng",
+  "prev": "Ảnh trước",
+  "next": "Ảnh sau",
+  "gpaTitle": "Điểm trung bình trên thang 4.0",
+  "studyTitle": "Thời gian học",
+  "graduated": "Tốt nghiệp năm {year}",
+  "validTitle": "Thời hạn chứng chỉ",
+  "valid": "Còn hiệu lực",
+  "expired": "Đã hết hạn",
+  "upcoming": "Chưa có hiệu lực",
+  "left": "còn {time}",
+  "lessThanMonth": "dưới 1 tháng",
+  "yearOne": "{n} năm",
+  "yearMany": "{n} năm",
+  "monthOne": "{n} tháng",
+  "monthMany": "{n} tháng",
+  "today": "Hôm nay",
+  "documents": [
+    {
+      "id": "bachelor-it-uth-2026",
+      "category": "degree",
+      "title": "Cử nhân Công nghệ Thông tin",
+      "issuer": "Trường Đại học Giao thông Vận tải TP.HCM (UTH)",
+      "recipient": "Nguyễn Văn Thắng",
+      "media": [
+        {
+          "src": "/assets/certificates/diploma-front.png",
+          "role": "content",
+          "alt": "Mặt nội dung Bằng Cử nhân Công nghệ Thông tin của Nguyễn Văn Thắng tại Trường Đại học Giao thông Vận tải TP.HCM"
+        },
+        {
+          "src": "/assets/certificates/diploma-back.png",
+          "role": "cover",
+          "alt": "Bìa Bằng Cử nhân Trường Đại học Giao thông Vận tải TP.HCM"
+        }
+      ],
+      "highlights": [
+        { "key": "classification", "label": "Xếp loại", "value": "Giỏi" },
+        { "key": "gpa", "label": "Điểm trung bình", "value": "3.36 / 4.0" },
+        { "key": "academicYear", "label": "Niên khóa", "value": "2022 – 2026" },
+        { "key": "graduationYear", "label": "Năm tốt nghiệp", "value": "2026" }
+      ],
+      "meta": { "issuedYear": 2026, "gpaValue": 3.36, "gpaScale": 4.0 }
+    },
+    {
+      "id": "gemini-certified-student-2026",
+      "category": "certificate",
+      "title": "Gemini Certified Student",
+      "issuer": "Google for Education",
+      "recipient": "Nguyễn Văn Thắng",
+      "media": [
+        {
+          "src": "/assets/certificates/gemini-cert.jpg",
+          "role": "certificate",
+          "alt": "Chứng chỉ Gemini Certified Student cấp cho Nguyễn Văn Thắng bởi Google for Education"
+        }
+      ],
+      "highlights": [
+        { "key": "level", "label": "Cấp độ", "value": "Đại học" },
+        { "key": "domain", "label": "Lĩnh vực", "value": "Ứng dụng Google AI" },
+        { "key": "issuedDate", "label": "Ngày cấp", "value": "10/02/2026" },
+        { "key": "validThrough", "label": "Hiệu lực đến", "value": "10/02/2029" }
+      ],
+      "meta": { "issuedYear": 2026, "validThroughYear": 2029 }
+    }
+  ]
+}

@@ -1,0 +1,315 @@
+/* Layout transplanted from certificates-layout.html (layout only).
+   Typography and colours are inherited from the site. */
+.cl {
+  --cl-max: 72rem;
+  --cl-gap: clamp(2em, 5vw, 4.5em);
+  --cl-line: color-mix(in srgb, currentColor 20%, transparent);
+  --cl-soft: color-mix(in srgb, currentColor 8%, transparent);
+  --cl-track: color-mix(in srgb, currentColor 16%, transparent);
+  --cl-radius: 0.375em;
+  --cl-shadow: rgba(0, 0, 0, 0.4);
+  max-width: var(--cl-max);
+  margin-inline: auto;
+}
+.cl *,
+.cl *::before,
+.cl *::after {
+  box-sizing: border-box;
+}
+.cl button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.cl :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.cl-intro {
+  padding-block: 3em 2em;
+  max-width: 48rem;
+}
+.cl-intro > * {
+  margin: 0;
+}
+.cl-intro p {
+  margin-top: 1em;
+}
+
+.cl-doc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75em;
+  padding-block: 3em;
+  border-top: 1px solid var(--cl-line);
+  align-items: start;
+}
+@media (min-width: 920px) {
+  .cl-doc {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--cl-gap);
+  }
+  .cl-doc:nth-child(even) .cl-stage {
+    order: 2;
+  }
+}
+
+.cl-stage {
+  min-width: 0;
+  perspective: 1800px;
+}
+.cl-mat {
+  background: var(--cl-soft);
+  border-radius: var(--cl-radius);
+  padding: clamp(0.9em, 3.4vw, 2.75em);
+  overflow: hidden;
+}
+.cl-flip {
+  position: relative;
+  aspect-ratio: var(--ar, 1.4);
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+  animation: cl-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.cl-flip[data-view="back"] {
+  transform: rotateY(180deg);
+  animation: none;
+}
+.cl-face {
+  position: absolute;
+  inset: 0;
+  cursor: zoom-in;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: calc(var(--cl-radius) / 2);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 28px 44px -22px var(--cl-shadow);
+}
+.cl-face--back {
+  transform: rotateY(180deg);
+}
+.cl-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cl-flip--single .cl-face {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+}
+@keyframes cl-rise {
+  from {
+    transform: translateY(0.9em) rotateX(5deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.cl-viewbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  margin-top: 0.9em;
+}
+.cl-seg {
+  display: inline-flex;
+  gap: 0.25em;
+}
+.cl-seg button {
+  min-height: 2.5em;
+  padding: 0.4em 0.9em;
+  border-bottom: 2px solid transparent;
+  opacity: 0.65;
+}
+.cl-seg button[aria-pressed="true"] {
+  border-bottom-color: currentColor;
+  opacity: 1;
+}
+.cl-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.5em;
+  padding: 0.4em 1em;
+  border: 1px solid var(--cl-line) !important;
+  border-radius: 999px !important;
+}
+.cl-zoom svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.cl-info {
+  min-width: 0;
+}
+.cl-cat {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0 0 0.9em;
+}
+.cl-cat i {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.cl-info h2 {
+  margin: 0;
+}
+.cl-issuer {
+  margin: 0.75em 0 0;
+}
+.cl-to {
+  margin: 0.25em 0 0;
+  opacity: 0.75;
+}
+.cl-hl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 1.75em 0 0;
+  border-top: 1px solid var(--cl-line);
+}
+.cl-hl > div {
+  min-width: 0;
+  padding: 1em 1em 1em 0;
+  border-bottom: 1px solid var(--cl-line);
+}
+.cl-hl > div:nth-child(even) {
+  padding-left: 1em;
+  border-left: 1px solid var(--cl-line);
+}
+.cl-hl dt {
+  opacity: 0.75;
+}
+.cl-hl dd {
+  margin: 0.25em 0 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.cl-hl dd small {
+  margin-left: 0.35em;
+  opacity: 0.7;
+}
+
+.cl-strip {
+  margin-top: 1.75em;
+}
+.cl-strip h3 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25em 0.75em;
+  margin: 0 0 0.75em;
+}
+.cl-strip h3 em {
+  font-style: normal;
+}
+.cl-track {
+  position: relative;
+  height: 0.5em;
+  border-radius: 999px;
+  background: var(--cl-track);
+}
+.cl-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: currentColor;
+}
+.cl-pin {
+  position: absolute;
+  top: 50%;
+  width: 1em;
+  height: 1em;
+  margin: -0.5em 0 0 -0.5em;
+  border-radius: 50%;
+  background: Canvas;
+  border: 0.2em solid currentColor;
+}
+.cl-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.6em 0 0;
+  padding: 0;
+  list-style: none;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+.cl-note {
+  margin: 0.6em 0 0;
+  opacity: 0.75;
+}
+
+.cl-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.75em;
+  padding: max(0.75em, env(safe-area-inset-top, 0px))
+    max(0.75em, env(safe-area-inset-right, 0px))
+    max(0.75em, env(safe-area-inset-bottom, 0px))
+    max(0.75em, env(safe-area-inset-left, 0px));
+  background: rgba(6, 10, 12, 0.92);
+  color: #fff;
+}
+.cl-lb[hidden] {
+  display: none;
+}
+.cl-lb__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75em;
+}
+.cl-lb__img {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.cl-lb__img img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.cl-lb button {
+  min-height: 2.75em;
+  padding: 0.4em 1.1em;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 999px !important;
+}
+.cl-lb__nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.6em;
+}
+
+@media (max-width: 520px) {
+  .cl-hl > div {
+    padding-right: 0.6em;
+  }
+  .cl-hl > div:nth-child(even) {
+    padding-left: 0.6em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-flip {
+    transition: none;
+    animation: none;
+  }
+}
