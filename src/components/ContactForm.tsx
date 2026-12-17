@@ -8,6 +8,7 @@ import { Textarea } from "./ui/ace-textarea";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useLocale } from "@/locales/use-locale";
+import ScrambleText, { type ScrambleTextHandle } from "./effects/scramble-text";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const COOLDOWN_DURATION_MS = 30_000; // 30s anti-spam cooldown between sends
@@ -24,6 +25,7 @@ const ContactForm = () => {
 
   const formMountTime = useRef(Date.now());
   const statusTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sendScramble = useRef<ScrambleTextHandle>(null);
 
   const resetStatusAfterDelay = (delay = 3500) => {
     if (statusTimer.current) clearTimeout(statusTimer.current);
@@ -239,7 +241,7 @@ const ContactForm = () => {
           </div>
         ) : (
           <div className="flex items-center justify-center">
-            {t("common", "contact.sendMessage")}
+            <ScrambleText ref={sendScramble} text={t("common", "contact.sendMessage")} />
             <ChevronRight className="w-4 h-4 ml-3 group-hover/btn:translate-x-1 transition duration-200" />
           </div>
         )}

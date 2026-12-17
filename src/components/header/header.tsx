@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { opacity, background } from "./anim";
@@ -10,6 +10,7 @@ import { config } from "@/lib/app-config";
 import { useLocale } from "@/locales/use-locale";
 import { GitHubStarsButton } from "../ui/shadcn-io/github-stars-button";
 import LocaleToggle from "../locale-toggle";
+import ScrambleText, { type ScrambleTextHandle } from "../effects/scramble-text";
 
 interface HeaderProps {
   loader?: boolean;
@@ -18,6 +19,13 @@ interface HeaderProps {
 const Header = ({ loader }: HeaderProps) => {
   const { t } = useLocale();
   const [isActive, setIsActive] = useState<boolean>(false);
+  const menuScramble = useRef<ScrambleTextHandle>(null);
+  const closeScramble = useRef<ScrambleTextHandle>(null);
+
+  const playMenuScramble = () => {
+    menuScramble.current?.play();
+    closeScramble.current?.play();
+  };
 
   return (
     <>
@@ -75,7 +83,12 @@ const Header = ({ loader }: HeaderProps) => {
 
             <Button
               variant={"ghost"}
-              onClick={() => setIsActive(!isActive)}
+              onClick={() => {
+                playMenuScramble();
+                setIsActive(!isActive);
+              }}
+              onPointerEnter={playMenuScramble}
+              onFocus={playMenuScramble}
               className={cn(
                 "m-0 p-0 h-10 bg-transparent flex items-center justify-center gap-3 cursor-pointer",
               )}
@@ -86,14 +99,14 @@ const Header = ({ loader }: HeaderProps) => {
                   animate={!isActive ? "open" : "closed"}
                   className="m-0"
                 >
-                  Menu
+                  <ScrambleText ref={menuScramble} text="Menu" />
                 </motion.p>
                 <motion.p
                   variants={opacity}
                   animate={isActive ? "open" : "closed"}
                   className="m-0 absolute opacity-0"
                 >
-                  Close
+                  <ScrambleText ref={closeScramble} text="Close" />
                 </motion.p>
               </div>
 

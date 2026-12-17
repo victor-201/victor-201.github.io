@@ -14,6 +14,7 @@ import ScrollDownIcon from "../scroll-down-icon";
 import { SiFacebook, SiGithub, SiInstagram } from "react-icons/si";
 import { config } from "@/lib/app-config";
 import { useLocale } from "@/locales/use-locale";
+import { ScrambleButton } from "../effects/ScrambleButton";
 
 import SectionWrapper from "../ui/section-wrapper";
 
@@ -85,25 +86,25 @@ const HeroSection = () => {
                   className="flex-1"
                 >
                   <BoxReveal delay={2} width="100%">
-                    <Button className="flex items-center gap-2 w-full [&_*]:!pointer-events-none">
-                      <File size={24} style={{ pointerEvents: "none" }} />
-                      <p style={{ pointerEvents: "none" }}>{t("common", "hero.downloadResume")}</p>
-                    </Button>
+                    <ScrambleButton
+                      text={t("common", "hero.downloadResume")}
+                      className="flex items-center gap-2 w-full"
+                      leading={<File size={24} />}
+                    />
                   </BoxReveal>
                 </Link>
                 <div className="md:self-start flex gap-3">
-                  <Button
+                  <ScrambleButton
+                    text={t("common", "hero.hireMe")}
                     variant={"outline"}
                     className="block w-full overflow-hidden"
                     onClick={() => {
                       window.scrollTo({
                         top: document.documentElement.scrollHeight,
-                        behavior: "smooth"
+                        behavior: "smooth",
                       });
                     }}
-                  >
-                    {t("common", "hero.hireMe")}
-                  </Button>
+                  />
                   <div className="flex items-center h-full gap-2">
                     <Link to={config.social.facebook} target="_blank">
                       <Button variant={"outline"}>
