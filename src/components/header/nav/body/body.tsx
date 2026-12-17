@@ -4,10 +4,9 @@ import { blur } from "../../anim";
 import { Link as LinkType } from "@/types";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import FunnyThemeToggle from "@/components/theme/funny-theme-toggle";
 import { useLocale } from "@/locales/use-locale";
-import ScrambleText, { type ScrambleTextHandle } from "@/components/effects/scramble-text";
 
 interface SelectedLink {
   isActive: boolean;
@@ -30,7 +29,6 @@ export default function Body({
   const params = useLocation();
   const { t } = useLocale();
   const [currentHref, setCurrentHref] = useState("/");
-  const scrambleRefs = useRef<Record<number, ScrambleTextHandle | null>>({});
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -74,12 +72,7 @@ export default function Body({
                   : "closed"
               }
             >
-              <ScrambleText
-                ref={(node) => {
-                  scrambleRefs.current[index] = node;
-                }}
-                text={title}
-              />
+              {title}
             </motion.p>
           </Link>
         );
