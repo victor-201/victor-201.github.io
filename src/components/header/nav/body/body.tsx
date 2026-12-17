@@ -58,14 +58,8 @@ export default function Body({
                 document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
               }
             }}
-            onMouseEnter={() => {
-              setSelectedLink({ isActive: true, index });
-              scrambleRefs.current[index]?.play();
-            }}
-            onFocus={() => {
-              setSelectedLink({ isActive: true, index });
-              scrambleRefs.current[index]?.play();
-            }}
+            onMouseEnter={() => setSelectedLink({ isActive: true, index })}
+            onFocus={() => setSelectedLink({ isActive: true, index })}
             onMouseLeave={() => setSelectedLink({ isActive: false, index })}
           >
             <motion.p
