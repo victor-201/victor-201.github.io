@@ -1,6 +1,6 @@
 {
   "layoutTitle": "Degrees and certificates",
-  "layoutLead": "Education and professional credentials of Nguyen Van Thang, with scans of the originals.",
+  "layoutLead": "Education and professional credentials of Nguyen Van Thang.",
   "category": {
     "degree": "Degree",
     "certificate": "Certificate"
@@ -12,6 +12,7 @@
     "certificate": "Certificate"
   },
   "zoom": "Enlarge",
+  "flipTo": "Flip to",
   "close": "Close",
   "prev": "Previous",
   "next": "Next",
