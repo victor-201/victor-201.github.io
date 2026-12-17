@@ -16,7 +16,6 @@ import {
 const SET = "/\\X<>+-=[]01";
 const RUN_CLASS = "scramble-run";
 const CELL_CLASS = "scramble-cell";
-const MEASURE_CLASS = "scramble-measure";
 const STYLE_ID = "scramble-text-style";
 
 function ensureStyles() {
@@ -24,12 +23,11 @@ function ensureStyles() {
   if (document.getElementById(STYLE_ID)) return;
   const style = document.createElement("style");
   style.id = STYLE_ID;
-  // The source uses -2px/2px on ~76px text. Scale by em so small labels get a
-  // proportional fringe instead of overlapping neighbouring glyphs.
+  // Same cyan/yellow fringe as the source, scaled by em so it stays proportional
+  // at small label sizes instead of smearing into neighbouring characters.
   style.textContent = `
 .${CELL_CLASS}{display:inline-block;text-align:center;white-space:pre}
 .${RUN_CLASS}{text-shadow:-0.03em 0 #4fe0e8,0.03em 0 #f5cc55}
-.${MEASURE_CLASS}{position:absolute;visibility:hidden;white-space:pre;pointer-events:none}
 `;
   document.head.appendChild(style);
 }
@@ -48,7 +46,6 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
   ({ text, className, as = "span", onPointerEnter, onFocus, onClick, ...rest }, ref) => {
     const hostRef = useRef<HTMLElement | null>(null);
     const cellsRef = useRef<HTMLSpanElement[]>([]);
-    const measurerRef = useRef<HTMLSpanElement | null>(null);
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const generationRef = useRef(0);
 
@@ -62,33 +59,6 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
         timerRef.current = null;
       }
     }, []);
-
-    // Measure with a hidden span so the visible text is never disturbed.
-    // Each cell is widened to fit the widest possible scramble character, which
-    // prevents random glyphs from spilling into (and overlapping) neighbours.
-    const applyWidths = useCallback(() => {
-      const host = hostRef.current;
-      const measurer = measurerRef.current;
-      if (!host || !measurer || typeof window === "undefined") return;
-
-      const size = Number.parseFloat(window.getComputedStyle(host).fontSize);
-      if (!Number.isFinite(size) || size <= 0) return;
-
-      const measure = (char: string) => {
-        measurer.textContent = char;
-        return measurer.getBoundingClientRect().width;
-      };
-
-      let widest = 0;
-      for (const char of SET) widest = Math.max(widest, measure(char));
-      for (const char of chars) widest = Math.max(widest, measure(char));
-
-      const width = widest > 0 ? `${widest / size}em` : "";
-      measurer.textContent = "";
-      cellsRef.current.forEach((cell) => {
-        cell.style.width = width;
-      });
-    }, [chars]);
 
     const show = useCallback(
       (done: number) => {
@@ -150,6 +120,7 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
     }, [chars.length, clearTimer, show]);
 
     // Rebuild cells only when the actual text changes (not on every render).
+    // Cells are auto-width so at rest the text renders exactly like normal text.
     useEffect(() => {
       ensureStyles();
       const host = hostRef.current;
@@ -161,12 +132,6 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
       host.textContent = "";
       host.setAttribute("aria-label", text);
 
-      const measurer = document.createElement("span");
-      measurer.className = MEASURE_CLASS;
-      measurer.setAttribute("aria-hidden", "true");
-      host.appendChild(measurer);
-      measurerRef.current = measurer;
-
       cellsRef.current = chars.map((char) => {
         const cell = document.createElement("span");
         cell.textContent = char;
@@ -175,21 +140,7 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
         host.appendChild(cell);
         return cell;
       });
-      applyWidths();
-    }, [applyWidths, chars, text]);
-
-    // Recalculate fixed widths once web fonts are ready, without rebuilding cells
-    // (rebuilding mid-animation was resetting/breaking the effect).
-    useEffect(() => {
-      if (typeof document === "undefined" || !document.fonts?.ready) return;
-      let cancelled = false;
-      void document.fonts.ready.then(() => {
-        if (!cancelled) applyWidths();
-      });
-      return () => {
-        cancelled = true;
-      };
-    }, [applyWidths, text]);
+    }, [chars, text]);
 
     useEffect(() => {
       const unlock = () => {
