@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, FileText } from "lucide-react";
 import { SEO } from "@/infra/SEO";
@@ -81,7 +81,6 @@ function CertificatesPage() {
   const [views, setViews] = useState<Record<string, MediaRole>>({});
   const [busyIds, setBusyIds] = useState<Record<string, boolean>>({});
   const [lbIndex, setLbIndex] = useState<number | null>(null);
-  const stageRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const shadowRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const busyRefs = useRef<Record<string, boolean>>({});
@@ -169,6 +168,10 @@ function CertificatesPage() {
 
   const lbDoc = lbIndex !== null ? docs[lbIndex] : null;
   const lbRole = lbDoc ? roleOf(lbDoc) : null;
+  const lbImages = useMemo(
+    () => (lbDoc ? lbDoc.media.map((media) => media.src) : []),
+    [lbDoc],
+  );
   const lbMedia = lbDoc
     ? (lbDoc.media.find((media) => media.role === lbRole) ?? lbDoc.media[0])
     : null;
@@ -193,7 +196,9 @@ function CertificatesPage() {
 
         <div className="cl" id="cl">
           <section className="cl-intro">
-            <h1>{t("certificates", "layoutTitle")}</h1>
+            <h1 className="text-center text-4xl font-extrabold tracking-tight">
+              {t("certificates", "layoutTitle")}
+            </h1>
             <p>{t("certificates", "layoutLead")}</p>
           </section>
 
@@ -235,12 +240,7 @@ function CertificatesPage() {
                 >
                   <div className="cl-stage">
                     <div className="cl-mat">
-                      <div
-                        ref={(node) => {
-                          stageRefs.current[doc.id] = node;
-                        }}
-                        className={`cl-flip${multi ? "" : " cl-flip--single"}`}
-                      >
+                      <div className={`cl-flip${multi ? "" : " cl-flip--single"}`}>
                         <div
                           ref={(node) => {
                             shadowRefs.current[doc.id] = node;
@@ -254,6 +254,7 @@ function CertificatesPage() {
                           }}
                           className="cl-card"
                           data-state={state}
+                          data-no-cursor-hover={multi ? "" : undefined}
                           role={multi ? "button" : undefined}
                           tabIndex={multi ? 0 : undefined}
                           aria-label={
@@ -287,18 +288,6 @@ function CertificatesPage() {
                                 src={media.src}
                                 alt={media.alt}
                                 decoding="async"
-                                onLoad={
-                                  mediaIndex === 0
-                                    ? (event) =>
-                                        stageRefs.current[doc.id]?.style.setProperty(
-                                          "--ar",
-                                          String(
-                                            event.currentTarget.naturalWidth /
-                                              event.currentTarget.naturalHeight,
-                                          ),
-                                        )
-                                    : undefined
-                                }
                               />
                             </div>
                           ))}
@@ -469,10 +458,11 @@ function CertificatesPage() {
         {lbDoc && lbMedia && (
           <ImageOverlay
             key={lbDoc.id}
-            images={lbDoc.media.map((media) => media.src)}
+            images={lbImages}
             initialIndex={Math.max(0, lbDoc.media.findIndex((media) => media.role === lbRole))}
             label={`${lbDoc.title} · ${t("certificates", `roles.${lbMedia.role}`)}`}
             onClose={closeLb}
+            uniformHeight
           />
         )}
       </div>

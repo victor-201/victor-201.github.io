@@ -22,15 +22,18 @@ const ImageViewer = ({
   label,
   onClose,
   onNavigate,
+  uniformHeight = false,
 }: {
   images: string[];
   index: number;
   label: string;
   onClose: () => void;
   onNavigate: (delta: number) => void;
+  uniformHeight?: boolean;
 }) => {
   const stageRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
+  const aspectsRef = useRef<number[]>([]);
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
@@ -94,21 +97,53 @@ const ImageViewer = ({
 
   const reset = useCallback(() => applyView(1, { x: 0, y: 0 }), [applyView]);
 
+  // Keep the natural aspect ratio at every size. In uniformHeight mode all
+  // images share one display height (only the width follows their ratio).
+  const fitSizeFor = useCallback(
+    (stage: HTMLDivElement, naturalWidth: number, naturalHeight: number) => {
+      const aspect = naturalWidth / naturalHeight;
+      const maxWidth = stage.clientWidth * VIEWER_FIT_WIDTH;
+      const maxHeight = stage.clientHeight * VIEWER_FIT_HEIGHT;
+      const height =
+        uniformHeight && aspectsRef.current.length
+          ? Math.min(maxHeight, maxWidth / Math.max(...aspectsRef.current))
+          : Math.min(maxHeight, maxWidth / aspect);
+      return { width: Math.round(height * aspect), height: Math.round(height) };
+    },
+    [uniformHeight],
+  );
+
   // Scale every screenshot up to the same fitted size, so low-resolution
   // captures fill the stage just like high-resolution ones.
   const computeFit = useCallback(() => {
     const stage = stageRef.current;
     const image = imgRef.current;
     if (!stage || !image || !image.naturalWidth || !image.naturalHeight) return;
-    const factor = Math.min(
-      (stage.clientWidth * VIEWER_FIT_WIDTH) / image.naturalWidth,
-      (stage.clientHeight * VIEWER_FIT_HEIGHT) / image.naturalHeight,
-    );
-    setFitSize({
-      width: Math.round(image.naturalWidth * factor),
-      height: Math.round(image.naturalHeight * factor),
+    setFitSize(fitSizeFor(stage, image.naturalWidth, image.naturalHeight));
+  }, [fitSizeFor]);
+
+  useEffect(() => {
+    if (!uniformHeight) return;
+    let cancelled = false;
+    void Promise.all(
+      images.map(
+        (src) =>
+          new Promise<number>((resolve) => {
+            const preload = new Image();
+            preload.onload = () => resolve(preload.naturalWidth / preload.naturalHeight);
+            preload.onerror = () => resolve(0);
+            preload.src = src;
+          }),
+      ),
+    ).then((aspects) => {
+      if (cancelled) return;
+      aspectsRef.current = aspects.filter((aspect) => aspect > 0);
+      computeFit();
     });
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [images, uniformHeight, computeFit]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(computeFit);
@@ -145,14 +180,7 @@ const ImageViewer = ({
 
       const stage = stageRef.current;
       if (stage && preload.naturalWidth && preload.naturalHeight) {
-        const factor = Math.min(
-          (stage.clientWidth * VIEWER_FIT_WIDTH) / preload.naturalWidth,
-          (stage.clientHeight * VIEWER_FIT_HEIGHT) / preload.naturalHeight,
-        );
-        setFitSize({
-          width: Math.round(preload.naturalWidth * factor),
-          height: Math.round(preload.naturalHeight * factor),
-        });
+        setFitSize(fitSizeFor(stage, preload.naturalWidth, preload.naturalHeight));
       }
 
       scaleRef.current = 1;
@@ -179,7 +207,7 @@ const ImageViewer = ({
       preload.onload = null;
       preload.onerror = null;
     };
-  }, [displayedIndex, images, index]);
+  }, [displayedIndex, fitSizeFor, images, index]);
 
   useEffect(() => {
     if (!outgoing || !imageReady) return;
@@ -413,6 +441,7 @@ export interface ImageOverlayProps {
   label: string;
   onClose: () => void;
   initialIndex?: number;
+  uniformHeight?: boolean;
 }
 
 /** Shared full-screen image viewer (same component used by projects and certificates). */
@@ -421,6 +450,7 @@ export const ImageOverlay = ({
   label,
   onClose,
   initialIndex = 0,
+  uniformHeight = false,
 }: ImageOverlayProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(initialIndex);
@@ -469,6 +499,7 @@ export const ImageOverlay = ({
         onNavigate={(delta) =>
           setIndex((current) => (current + delta + imageCount) % imageCount)
         }
+        uniformHeight={uniformHeight}
       />
     </div>,
     document.body,
