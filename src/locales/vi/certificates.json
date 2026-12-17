@@ -1,6 +1,6 @@
 {
   "layoutTitle": "Văn bằng và chứng chỉ",
-  "layoutLead": "Học vấn và chứng nhận chuyên môn của Nguyễn Văn Thắng, kèm ảnh chụp bản gốc.",
+  "layoutLead": "Học vấn và chứng nhận chuyên môn của Nguyễn Văn Thắng.",
   "category": {
     "degree": "Văn bằng",
     "certificate": "Chứng chỉ"
@@ -12,6 +12,7 @@
     "certificate": "Chứng chỉ"
   },
   "zoom": "Phóng to",
+  "flipTo": "Lật sang",
   "close": "Đóng",
   "prev": "Ảnh trước",
   "next": "Ảnh sau",

@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, FileText } from "lucide-react";
+import { ArrowUpRight, FileText } from "lucide-react";
 import { SEO } from "@/infra/SEO";
 import { useLocale } from "@/locales/use-locale";
+import { ImageOverlay } from "@/components/ui/image-viewer";
 import "./certificates-layout.css";
 
 type MediaRole = "content" | "cover" | "certificate";
+type FlipState = "up" | "down";
 
 interface CertificateMedia {
   src: string;
@@ -43,6 +45,8 @@ const parseDMY = (value: string) => {
 const format = (template: string, values: Record<string, string>) =>
   template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
 
+const FLIP_DURATION = 1100;
+
 function ZoomIcon() {
   return (
     <svg
@@ -75,71 +79,93 @@ function CertificatesPage() {
   const { t } = useLocale();
   const docs = t("certificates", "documents") as CertificateDocument[];
   const [views, setViews] = useState<Record<string, MediaRole>>({});
+  const [busyIds, setBusyIds] = useState<Record<string, boolean>>({});
   const [lbIndex, setLbIndex] = useState<number | null>(null);
-  const flipRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const lbRef = useRef<HTMLDivElement>(null);
-  const lbCloseRef = useRef<HTMLButtonElement>(null);
-  const lastFocusRef = useRef<HTMLElement | null>(null);
-  const viewsRef = useRef(views);
-  viewsRef.current = views;
+  const stageRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const shadowRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const busyRefs = useRef<Record<string, boolean>>({});
 
   const roleOf = (doc: CertificateDocument) => views[doc.id] ?? doc.media[0].role;
-  const setView = (id: string, role: MediaRole) =>
-    setViews((prev) => ({ ...prev, [id]: role }));
+  const stateOf = (doc: CertificateDocument): FlipState =>
+    doc.media.findIndex((media) => media.role === roleOf(doc)) === 1 ? "down" : "up";
 
-  const openLb = (index: number) => {
-    lastFocusRef.current = document.activeElement as HTMLElement | null;
-    setLbIndex(index);
-  };
-  const closeLb = () => {
-    setLbIndex(null);
-    lastFocusRef.current?.focus();
-  };
-  const stepLb = (direction: number) => {
-    if (lbIndex === null) return;
-    const doc = docs[lbIndex];
-    if (doc.media.length < 2) return;
-    const roles = doc.media.map((media) => media.role);
-    const current = viewsRef.current[doc.id] ?? doc.media[0].role;
-    const next = roles[(roles.indexOf(current) + direction + roles.length) % roles.length];
-    setView(doc.id, next);
-  };
+  // Mirrors certificate-flip.html: the diploma lifts off the table, rotates
+  // 180° around its vertical axis and settles back down while its shadow
+  // shrinks and grows with the height.
+  const flipTo = (doc: CertificateDocument, target: FlipState) => {
+    if (doc.media.length < 2 || busyRefs.current[doc.id]) return;
+    const current = stateOf(doc);
+    if (target === current) return;
+    const card = cardRefs.current[doc.id];
+    if (!card) return;
 
-  useEffect(() => {
-    if (lbIndex === null) return;
-    lbCloseRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeLb();
-      else if (event.key === "ArrowLeft") stepLb(-1);
-      else if (event.key === "ArrowRight") stepLb(1);
-      else if (event.key === "Tab") {
-        const buttons = Array.from(
-          lbRef.current?.querySelectorAll<HTMLButtonElement>("button:not([hidden])") ?? [],
-        );
-        if (!buttons.length) return;
-        const first = buttons[0];
-        const last = buttons[buttons.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
+    const finish = () => {
+      const role = doc.media[target === "down" ? 1 : 0].role;
+      setViews((prev) => ({ ...prev, [doc.id]: role }));
+      busyRefs.current[doc.id] = false;
+      setBusyIds((prev) => ({ ...prev, [doc.id]: false }));
     };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  });
 
-  useEffect(() => {
-    if (lbIndex === null) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [lbIndex]);
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || typeof card.animate !== "function") {
+      finish();
+      return;
+    }
+
+    busyRefs.current[doc.id] = true;
+    setBusyIds((prev) => ({ ...prev, [doc.id]: true }));
+
+    const angleOf = (state: FlipState) => (state === "down" ? 180 : 0);
+    const rot = (deg: number) => `0 1 0 ${deg}deg`;
+    const lift =
+      getComputedStyle(card).getPropertyValue("--lift").trim() || "9em";
+    const opts = { duration: FLIP_DURATION, fill: "forwards" as const };
+    const shadow = shadowRefs.current[doc.id];
+
+    const spin = card.animate(
+      [{ rotate: rot(angleOf(current)) }, { rotate: rot(angleOf(target)) }],
+      { ...opts, easing: "cubic-bezier(.65, 0, .35, 1)" },
+    );
+    const rise = card.animate(
+      [
+        { translate: "0 0 0", easing: "cubic-bezier(.2, .6, .3, 1)" },
+        { translate: `0 0 ${lift}`, offset: 0.5, easing: "cubic-bezier(.7, 0, .8, .4)" },
+        { translate: "0 0 0" },
+      ],
+      opts,
+    );
+    const shade = shadow?.animate(
+      [
+        { transform: "scaleX(1) scaleY(1)", opacity: 1 },
+        { transform: "scaleX(.55) scaleY(.7)", opacity: 0.35, offset: 0.5 },
+        { transform: "scaleX(1) scaleY(1)", opacity: 1 },
+      ],
+      { duration: FLIP_DURATION, easing: "ease-in-out", fill: "forwards" },
+    );
+
+    Promise.all([spin.finished, rise.finished, ...(shade ? [shade.finished] : [])])
+      .then(() => {
+        // Commit the final transform before cancelling so there is no snap-back.
+        card.style.rotate = rot(angleOf(target));
+        card.style.translate = "0 0 0";
+        spin.cancel();
+        rise.cancel();
+        shade?.cancel();
+        finish();
+      })
+      .catch(() => {
+        spin.cancel();
+        rise.cancel();
+        shade?.cancel();
+        busyRefs.current[doc.id] = false;
+        setBusyIds((prev) => ({ ...prev, [doc.id]: false }));
+      });
+  };
+
+  const closeLb = useCallback(() => setLbIndex(null), []);
 
   const lbDoc = lbIndex !== null ? docs[lbIndex] : null;
   const lbRole = lbDoc ? roleOf(lbDoc) : null;
@@ -150,18 +176,11 @@ function CertificatesPage() {
   return (
     <>
       <SEO
-        title={t("seo", "certificatesPageTitle")}
+        title="Certificates — Nguyễn Văn Thắng"
         description={t("seo", "certificatesPageDescription")}
       />
       <div className="px-4 pb-24 pt-[120px] text-foreground sm:px-6">
-        <div className="mx-auto flex max-w-[72rem] flex-wrap items-center justify-between gap-3">
-          <Link
-            to="/"
-            className="cursor-can-hover inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {t("common", "certificates.backHome")}
-          </Link>
+        <div className="mx-auto flex max-w-[72rem] justify-end">
           <Link
             to="/resume"
             className="cursor-can-hover inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
@@ -179,9 +198,10 @@ function CertificatesPage() {
           </section>
 
           <div>
-            {docs.map((doc, index) => {
+            {docs.map((doc) => {
               const multi = doc.media.length > 1;
               const role = roleOf(doc);
+              const state = stateOf(doc);
               const faceIndex = doc.media.findIndex((media) => media.role === role);
               const values = Object.fromEntries(
                 doc.highlights.map((item) => [item.key, item.value]),
@@ -204,6 +224,8 @@ function CertificatesPage() {
                   ? Math.max(0, Math.min(100, ((now.getTime() - issued.getTime()) / (until.getTime() - issued.getTime())) * 100))
                   : 0;
 
+              const otherRole = doc.media[state === "up" ? 1 : 0]?.role;
+
               return (
                 <section
                   key={doc.id}
@@ -215,39 +237,72 @@ function CertificatesPage() {
                     <div className="cl-mat">
                       <div
                         ref={(node) => {
-                          flipRefs.current[doc.id] = node;
+                          stageRefs.current[doc.id] = node;
                         }}
                         className={`cl-flip${multi ? "" : " cl-flip--single"}`}
-                        data-view={faceIndex === 1 ? "back" : "front"}
                       >
-                        {doc.media.map((media, mediaIndex) => (
-                          <button
-                            key={media.src}
-                            type="button"
-                            className={`cl-face${multi && mediaIndex === 1 ? " cl-face--back" : ""}`}
-                            onClick={() => openLb(index)}
-                            aria-hidden={mediaIndex !== faceIndex}
-                            inert={mediaIndex !== faceIndex}
-                          >
-                            <img
-                              src={media.src}
-                              alt={media.alt}
-                              decoding="async"
-                              onLoad={
-                                mediaIndex === 0
-                                  ? (event) =>
-                                      flipRefs.current[doc.id]?.style.setProperty(
-                                        "--ar",
-                                        String(
-                                          event.currentTarget.naturalWidth /
-                                            event.currentTarget.naturalHeight,
-                                        ),
-                                      )
-                                  : undefined
-                              }
-                            />
-                          </button>
-                        ))}
+                        <div
+                          ref={(node) => {
+                            shadowRefs.current[doc.id] = node;
+                          }}
+                          className="cl-shadow"
+                          aria-hidden="true"
+                        />
+                        <div
+                          ref={(node) => {
+                            cardRefs.current[doc.id] = node;
+                          }}
+                          className="cl-card"
+                          data-state={state}
+                          role={multi ? "button" : undefined}
+                          tabIndex={multi ? 0 : undefined}
+                          aria-label={
+                            multi && otherRole
+                              ? `${t("certificates", "flipTo")}: ${t("certificates", `roles.${otherRole}`)}`
+                              : undefined
+                          }
+                          onClick={
+                            multi
+                              ? () => flipTo(doc, state === "up" ? "down" : "up")
+                              : undefined
+                          }
+                          onKeyDown={
+                            multi
+                              ? (event) => {
+                                  if (event.key === "Enter" || event.key === " ") {
+                                    event.preventDefault();
+                                    flipTo(doc, state === "up" ? "down" : "up");
+                                  }
+                                }
+                              : undefined
+                          }
+                        >
+                          {doc.media.map((media, mediaIndex) => (
+                            <div
+                              key={media.src}
+                              className={`cl-face${multi && mediaIndex === 1 ? " cl-face--down" : ""}`}
+                              aria-hidden={mediaIndex !== faceIndex}
+                            >
+                              <img
+                                src={media.src}
+                                alt={media.alt}
+                                decoding="async"
+                                onLoad={
+                                  mediaIndex === 0
+                                    ? (event) =>
+                                        stageRefs.current[doc.id]?.style.setProperty(
+                                          "--ar",
+                                          String(
+                                            event.currentTarget.naturalWidth /
+                                              event.currentTarget.naturalHeight,
+                                          ),
+                                        )
+                                    : undefined
+                                }
+                              />
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
                     <div className="cl-viewbar">
@@ -258,7 +313,15 @@ function CertificatesPage() {
                               key={media.role}
                               type="button"
                               aria-pressed={media.role === role}
-                              onClick={() => setView(doc.id, media.role)}
+                              disabled={busyIds[doc.id]}
+                              onClick={() =>
+                                flipTo(
+                                  doc,
+                                  doc.media.findIndex((item) => item.role === media.role) === 1
+                                    ? "down"
+                                    : "up",
+                                )
+                              }
                             >
                               {t("certificates", `roles.${media.role}`)}
                             </button>
@@ -270,7 +333,7 @@ function CertificatesPage() {
                       <button
                         type="button"
                         className="cl-zoom"
-                        onClick={() => openLb(index)}
+                        onClick={() => setLbIndex(docs.indexOf(doc))}
                         aria-label={`${t("certificates", "zoom")}: ${doc.title}`}
                       >
                         <ZoomIcon />
@@ -403,50 +466,15 @@ function CertificatesPage() {
           </div>
         </div>
 
-        <div
-          ref={lbRef}
-          className="cl-lb"
-          id="cl-lb"
-          role="dialog"
-          aria-modal="true"
-          hidden={lbIndex === null}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) closeLb();
-          }}
-        >
-          <div className="cl-lb__top">
-            <span>
-              {lbDoc?.title} • {lbMedia ? t("certificates", `roles.${lbMedia.role}`) : ""}
-            </span>
-            <button ref={lbCloseRef} type="button" onClick={closeLb}>
-              {t("certificates", "close")}
-            </button>
-          </div>
-          <div
-            className="cl-lb__img"
-            onClick={(event) => {
-              if (event.target === event.currentTarget) closeLb();
-            }}
-          >
-            {lbMedia && <img src={lbMedia.src} alt={lbMedia.alt} />}
-          </div>
-          <div className="cl-lb__nav">
-            <button
-              type="button"
-              onClick={() => stepLb(-1)}
-              hidden={!lbDoc || lbDoc.media.length < 2}
-            >
-              {t("certificates", "prev")}
-            </button>
-            <button
-              type="button"
-              onClick={() => stepLb(1)}
-              hidden={!lbDoc || lbDoc.media.length < 2}
-            >
-              {t("certificates", "next")}
-            </button>
-          </div>
-        </div>
+        {lbDoc && lbMedia && (
+          <ImageOverlay
+            key={lbDoc.id}
+            images={lbDoc.media.map((media) => media.src)}
+            initialIndex={Math.max(0, lbDoc.media.findIndex((media) => media.role === lbRole))}
+            label={`${lbDoc.title} · ${t("certificates", `roles.${lbMedia.role}`)}`}
+            onClose={closeLb}
+          />
+        )}
       </div>
     </>
   );
