@@ -20,10 +20,12 @@ import viProjects from "./vi/projects.json";
 import viSeo from "./vi/seo.json";
 import viAbout from "./vi/about.json";
 import viChat from "./vi/chat.json";
+import enCertificates from "./en/certificates.json";
+import viCertificates from "./vi/certificates.json";
 
 const translations = {
-  en: { common: enCommon, skills: enSkills, experience: enExperience, projects: enProjects, seo: enSeo, about: enAbout, chat: enChat },
-  vi: { common: viCommon, skills: viSkills, experience: viExperience, projects: viProjects, seo: viSeo, about: viAbout, chat: viChat },
+  en: { common: enCommon, skills: enSkills, experience: enExperience, projects: enProjects, seo: enSeo, about: enAbout, chat: enChat, certificates: enCertificates },
+  vi: { common: viCommon, skills: viSkills, experience: viExperience, projects: viProjects, seo: viSeo, about: viAbout, chat: viChat, certificates: viCertificates },
 };
 
 type Namespace = keyof (typeof translations)["en"];
