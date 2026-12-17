@@ -1,5 +1,6 @@
 import { translate } from '../../anim';
 import { motion } from 'framer-motion';
+import { HoverScrambleText } from '@/components/effects/scramble-text';
 
 export default function Footer() {
   return (
@@ -46,7 +47,7 @@ export default function Footer() {
           animate="enter"
           exit="exit"
         >
-          Blog
+          <HoverScrambleText text="Blog" />
         </motion.li>
         <motion.li
           custom={[0.3, 0]}
@@ -55,7 +56,7 @@ export default function Footer() {
           animate="enter"
           exit="exit"
         >
-          Newsletter
+          <HoverScrambleText text="Newsletter" />
         </motion.li>
       </ul>
     </div>

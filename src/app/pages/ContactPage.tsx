@@ -1,5 +1,6 @@
-import React from "react";
+﻿import React from "react";
 import { SEO } from "@/infra/SEO";
+import { HoverScrambleText } from "@/components/effects/scramble-text";
 
 function ContactPage() {
     const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -8,7 +9,7 @@ function ContactPage() {
     };
     return (
         <>
-            <SEO title="Get In Touch — Nguyễn Văn Thắng" />
+            <SEO title="Get In Touch â€” Nguyá»…n VÄƒn Tháº¯ng" />
             <section>
                 <div className="py-8 lg:py-16 px-4 mx-auto max-w-screen-md">
                     <h2 className="mb-4 text-4xl tracking-tight font-extrabold text-center text-zinc-200">
@@ -63,7 +64,7 @@ function ContactPage() {
                             type="submit"
                             className="py-3 px-5 text-sm font-medium text-center text-white rounded-lg bg-primary-700 sm:w-fit hover:bg-primary-800 focus:ring-4 focus:outline-none focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                         >
-                            Send message
+                            <HoverScrambleText text="Send message" />
                         </button>
                     </form>
                 </div>
@@ -73,3 +74,4 @@ function ContactPage() {
 }
 
 export default ContactPage;
+

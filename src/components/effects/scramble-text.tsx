@@ -34,7 +34,7 @@ interface ScrambleTextProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
-  ({ text, className, as = "span", ...rest }, ref) => {
+  ({ text, className, as = "span", onPointerEnter, onFocus, onClick, ...rest }, ref) => {
   const hostRef = useRef<HTMLElement | null>(null);
   const cellsRef = useRef<HTMLSpanElement[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -143,6 +143,18 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
       ref={hostRef as React.Ref<HTMLSpanElement & HTMLParagraphElement>}
       className={cn("inline-block whitespace-pre", className)}
       aria-label={text}
+      onPointerEnter={(event: React.PointerEvent<HTMLElement>) => {
+        play();
+        onPointerEnter?.(event);
+      }}
+      onFocus={(event: React.FocusEvent<HTMLElement>) => {
+        play();
+        onFocus?.(event);
+      }}
+      onClick={(event: React.MouseEvent<HTMLElement>) => {
+        play();
+        onClick?.(event);
+      }}
       {...rest}
     />
   );
@@ -150,5 +162,25 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
 );
 
 ScrambleText.displayName = "ScrambleText";
+
+export function HoverScrambleText({
+  text,
+  className,
+}: {
+  text: string;
+  className?: string;
+}) {
+  const ref = useRef<ScrambleTextHandle>(null);
+  return (
+    <ScrambleText
+      ref={ref}
+      text={text}
+      className={className}
+      onPointerEnter={() => ref.current?.play()}
+      onFocus={() => ref.current?.play()}
+      onClick={() => ref.current?.play()}
+    />
+  );
+}
 
 export default ScrambleText;

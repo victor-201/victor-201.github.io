@@ -37,6 +37,7 @@ import projects, { Project } from "@/components/projects-data";
 import type { ProjectScreenshotGallery } from "@/data/project-screenshots";
 import { useLocale } from "@/locales/use-locale";
 import { SectionHeader } from "./section-header";
+import { HoverScrambleText } from "../effects/scramble-text";
 
 import SectionWrapper from "../ui/section-wrapper";
 
@@ -240,7 +241,7 @@ const ProjectContents = ({ project }: { project: Project }) => {
             })}
           </div>
         )}
-        <div className="flex flex-col md:flex-row items-center justify-start gap-3 my-3 mb-8 flex-wrap">
+                <div className="flex flex-col md:flex-row items-center justify-start gap-3 my-3 mb-8 flex-wrap">
           {project.links ? project.links.map((link) => (
             <a
               key={link.url}
@@ -250,7 +251,7 @@ const ProjectContents = ({ project }: { project: Project }) => {
               href={link.url}
             >
               <span className="px-2 py-1 bg-black text-white dark:bg-white dark:text-black text-sm rounded-md border border-black">
-                {link.label}
+                <HoverScrambleText text={link.label} />
                 <ArrowUpRight className="ml-3 w-5 h-5 inline" />
               </span>
             </a>
@@ -262,7 +263,7 @@ const ProjectContents = ({ project }: { project: Project }) => {
               href={project.live}
             >
               <span className="px-2 py-1 bg-black text-white dark:bg-white dark:text-black text-sm rounded-md border border-black">
-                {t("common", "buttons.visitWebsite")}
+                <HoverScrambleText text={t("common", "buttons.visitWebsite") as string} />
                 <ArrowUpRight className="ml-3 w-5 h-5 inline" />
               </span>
             </a>
@@ -275,7 +276,7 @@ const ProjectContents = ({ project }: { project: Project }) => {
               href={project.github}
             >
               <span className="px-2 py-1 bg-black text-white dark:bg-white dark:text-black text-sm rounded-md border border-black">
-                {t("common", "buttons.github")}
+                <HoverScrambleText text={t("common", "buttons.github") as string} />
                 <ArrowUpRight className="ml-3 w-5 h-5 inline" />
               </span>
             </a>
@@ -288,13 +289,13 @@ const ProjectContents = ({ project }: { project: Project }) => {
               href={project.apk}
             >
               <span className="px-2 py-1 bg-green-700 text-white dark:bg-green-600 dark:text-white text-sm rounded-md border border-green-700">
-                📱 Download APK
+                <HoverScrambleText text="Download APK" />
                 <ArrowUpRight className="ml-3 w-5 h-5 inline" />
               </span>
             </a>
           )}
         </div>
-        {projectLocale?.techStack && (
+{projectLocale?.techStack && (
           <>
             <h3 className="font-mono text-lg font-bold my-4 mt-8">{t("common", "section.techStack")}</h3>
             <p className="font-mono mb-2">{projectLocale?.techStack}</p>
