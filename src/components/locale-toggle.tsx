@@ -5,6 +5,8 @@ import { Languages } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/locales/use-locale";
 import { Button } from "@/components/ui/button";
+import { useRef } from "react";
+import ScrambleText, { type ScrambleTextHandle } from "@/components/effects/scramble-text";
 
 const MotionButton = motion.create(Button);
 
@@ -15,12 +17,19 @@ interface LocaleToggleProps {
 export default function LocaleToggle({ className }: LocaleToggleProps) {
   const { locale, setLocale } = useLocale();
   const isEn = locale === "en";
+  const label = isEn ? "EN" : "VI";
+  const scramble = useRef<ScrambleTextHandle>(null);
 
   return (
     <MotionButton
       variant="ghost"
       whileTap={{ scale: 0.95 }}
-      onClick={() => setLocale(isEn ? "vi" : "en")}
+      onClick={() => {
+        scramble.current?.play();
+        setLocale(isEn ? "vi" : "en");
+      }}
+      onPointerEnter={() => scramble.current?.play()}
+      onFocus={() => scramble.current?.play()}
       className={cn(
         "flex items-center whitespace-nowrap font-medium h-10 rounded-none! border-none! bg-transparent! p-0! shadow-none gap-0",
         className,
@@ -38,7 +47,7 @@ export default function LocaleToggle({ className }: LocaleToggleProps) {
       >
         <div className="relative w-5.5 h-[1em] overflow-hidden">
           <span className="flex items-center justify-center text-xs font-bold">
-            {isEn ? "EN" : "VI"}
+            <ScrambleText ref={scramble} text={label} />
           </span>
         </div>
       </motion.div>

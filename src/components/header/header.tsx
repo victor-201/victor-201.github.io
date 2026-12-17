@@ -11,6 +11,7 @@ import { useLocale } from "@/locales/use-locale";
 import { GitHubStarsButton } from "../ui/shadcn-io/github-stars-button";
 import LocaleToggle from "../locale-toggle";
 import ScrambleText, { type ScrambleTextHandle } from "../effects/scramble-text";
+import { useLocation, useNavigate } from "react-router-dom";
 
 interface HeaderProps {
   loader?: boolean;
@@ -18,13 +19,25 @@ interface HeaderProps {
 
 const Header = ({ loader }: HeaderProps) => {
   const { t } = useLocale();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [isActive, setIsActive] = useState<boolean>(false);
   const menuScramble = useRef<ScrambleTextHandle>(null);
   const closeScramble = useRef<ScrambleTextHandle>(null);
+  const brandScramble = useRef<ScrambleTextHandle>(null);
 
   const playMenuScramble = () => {
     menuScramble.current?.play();
     closeScramble.current?.play();
+  };
+
+  const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    brandScramble.current?.play();
+    if (location.pathname === "/") {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      navigate("/", { replace: false });
+    }
   };
 
   return (
@@ -62,9 +75,15 @@ const Header = ({ loader }: HeaderProps) => {
         }}
       >
         <div className="relative flex h-full items-center justify-between lowercase text-[12px] font-normal min-[600px]:text-[15px]">
-          <Link to="/" className="flex items-center justify-center text-foreground no-underline pr-[12px]">
+          <Link
+            to="/"
+            className="flex items-center justify-center text-foreground no-underline pr-[12px]"
+            onClick={handleBrandClick}
+            onPointerEnter={() => brandScramble.current?.play()}
+            onFocus={() => brandScramble.current?.play()}
+          >
             <Button variant={"link"} className="text-xl">
-              {t("seo", "author")}
+              <ScrambleText ref={brandScramble} text={t("seo", "author") as string} />
             </Button>
           </Link>
 

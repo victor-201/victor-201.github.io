@@ -5,6 +5,7 @@ import { Button } from "../ui/button";
 import SocialMediaButtons from "../social/social-media-icons";
 import { config } from "@/lib/app-config";
 import { useLocale } from "@/locales/use-locale";
+import { HoverScrambleText } from "../effects/scramble-text";
 
 function Footer() {
   const { t } = useLocale();
@@ -25,7 +26,9 @@ function Footer() {
               to={href}
               key={`l_${index}`}
             >
-              <Button variant={"link"}>{title}</Button>
+              <Button variant={"link"}>
+                <HoverScrambleText text={title} />
+              </Button>
             </Link>
           );
         })}

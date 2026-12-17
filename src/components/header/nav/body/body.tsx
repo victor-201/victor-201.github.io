@@ -1,12 +1,13 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { blur, translate } from "../../anim";
+import { blur } from "../../anim";
 import { Link as LinkType } from "@/types";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import FunnyThemeToggle from "@/components/theme/funny-theme-toggle";
 import { useLocale } from "@/locales/use-locale";
+import ScrambleText, { type ScrambleTextHandle } from "@/components/effects/scramble-text";
 
 interface SelectedLink {
   isActive: boolean;
@@ -29,31 +30,13 @@ export default function Body({
   const params = useLocation();
   const { t } = useLocale();
   const [currentHref, setCurrentHref] = useState("/");
+  const scrambleRefs = useRef<Record<number, ScrambleTextHandle | null>>({});
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const { pathname, hash } = window.location;
     setCurrentHref(pathname + hash);
   }, [params]);
-
-  const getChars = (word: string) => {
-    let chars: React.JSX.Element[] = [];
-    word.split("").forEach((char, i) => {
-      chars.push(
-        <motion.span
-          className="pointer-events-none"
-          custom={[i * 0.02, (word.length - i) * 0.01]}
-          variants={translate}
-          initial="initial"
-          animate="enter"
-          exit="exit"
-          key={char + i}
-        >
-          {char}
-        </motion.span>
-      );
-    });
-    return chars;
-  };
 
   return (
     <div className={cn("flex flex-wrap mt-[30px] flex-col items-end md:flex-row lg:max-w-[1200px] lg:mt-20")}>
@@ -68,21 +51,28 @@ export default function Body({
             to={href}
             target={target}
             className="cursor-can-hover rounded-lg uppercase text-foreground no-underline"
+            onClick={() => {
+              setIsActive(false);
+              if (href.startsWith("/#") && currentHref === href) {
+                const targetId = href.split("#")[1];
+                document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
+              }
+            }}
+            onMouseEnter={() => {
+              setSelectedLink({ isActive: true, index });
+              scrambleRefs.current[index]?.play();
+            }}
+            onFocus={() => {
+              setSelectedLink({ isActive: true, index });
+              scrambleRefs.current[index]?.play();
+            }}
+            onMouseLeave={() => setSelectedLink({ isActive: false, index })}
           >
             <motion.p
               className={cn(
                 "rounded-lg m-0 flex overflow-hidden whitespace-pre text-[32px] pr-[30px] pt-[10px] font-[350] lg:text-[5vw] lg:pr-[2vw]",
                 currentHref !== href ? "text-muted-foreground" : "underline"
               )}
-              onClick={() => {
-                setIsActive(false);
-                if (href.startsWith("/#") && currentHref === href) {
-                  const targetId = href.split("#")[1];
-                  document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
-                }
-              }}
-              onMouseOver={() => setSelectedLink({ isActive: true, index })}
-              onMouseLeave={() => setSelectedLink({ isActive: false, index })}
               variants={blur}
               animate={
                 selectedLink.isActive && selectedLink.index !== index
@@ -90,7 +80,12 @@ export default function Body({
                   : "closed"
               }
             >
-              {getChars(title)}
+              <ScrambleText
+                ref={(node) => {
+                  scrambleRefs.current[index] = node;
+                }}
+                text={title}
+              />
             </motion.p>
           </Link>
         );
