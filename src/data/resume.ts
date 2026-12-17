@@ -139,7 +139,7 @@ export const skills: { category: string; items: string[] }[] = [
 // Resume Download
 export const cvFile = {
   path: "/assets/cv/Nguyen_Van_Thang_Full-Stack_Developer_FINAL.pdf",
-  name: "CV_Nguyen_Van_Thang_Full-Stack_Developer.pdf",
+  name: "CV_Nguyen_Van_Thang_Full-Stack_Developer_FINAL.pdf",
 };
 
 // Footer

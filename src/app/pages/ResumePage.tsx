@@ -1,7 +1,8 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { Download } from "lucide-react";
 import { useLocale } from "@/locales/use-locale";
+import ScrambleText, { type ScrambleTextHandle } from "@/components/effects/scramble-text";
 import {
   personal,
   education,
@@ -38,6 +39,7 @@ export default function ResumePage() {
   const [footerOverlap, setFooterOverlap] = useState(0);
   const [landed, setLanded] = useState(false);
   const reduceMotion = useReducedMotion();
+  const downloadScramble = useRef<ScrambleTextHandle>(null);
 
   useEffect(() => {
     document.title = t("common", "resume.pageTitle") || "Resume — Nguyen Van Thang";
@@ -323,7 +325,7 @@ export default function ResumePage() {
             </div>
             <div style={{ fontSize: '9pt', color: 'rgb(107 114 128)', marginTop: '8px' }}>
               <a href={personal.github.url} target="_blank" rel="noreferrer">
-                github.com/Victor-201
+                {personal.github.label}
               </a>
               <span aria-hidden="true"> | </span>
               <a href={personal.website.url} target="_blank" rel="noreferrer">
@@ -390,9 +392,13 @@ export default function ResumePage() {
             <div className="skills-grid">
               {skills.map((group) => (
                 <p key={group.category}>
-                  <strong>{group.category}:</strong> {group.items.map((item) => (
-                    <span key={item}>{item}</span>
-                  ))}</p>
+                  <strong>{group.category}:</strong>{" "}
+                  {group.items.map((item, index) => (
+                    <span key={item}>
+                      {item}
+                      {index < group.items.length - 1 ? ", " : ""}
+                    </span>
+                  ))}
                 </p>
               ))}
             </div>
@@ -417,13 +423,20 @@ export default function ResumePage() {
       >
         <button
           type="button"
-          onClick={downloadResume}
+          onClick={() => {
+            downloadScramble.current?.play();
+            downloadResume();
+          }}
+          onPointerEnter={() => downloadScramble.current?.play()}
+          onFocus={() => downloadScramble.current?.play()}
           aria-label={t("common", "resume.downloadResume")}
           className="cursor-can-hover inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-zinc-950/90 p-3 text-sm font-medium text-white shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all hover:border-[#24364b]/60 hover:bg-zinc-900 active:scale-95 sm:px-5 sm:py-3"
           title={t("common", "resume.downloadResume")}
         >
           <Download className="h-4 w-4" />
-          <span className="hidden sm:inline">{t("common", "resume.downloadResume")}</span>
+          <span className="hidden sm:inline">
+            <ScrambleText ref={downloadScramble} text={t("common", "resume.downloadResume")} />
+          </span>
         </button>
       </div>
     </div>

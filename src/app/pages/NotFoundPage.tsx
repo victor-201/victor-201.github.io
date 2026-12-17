@@ -1,5 +1,6 @@
-import React, { useEffect } from "react";
+﻿import React, { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import ScrambleText, { type ScrambleTextHandle } from "@/components/effects/scramble-text";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { SEO } from "@/infra/SEO";
 import { useLocale } from "@/locales/use-locale";
@@ -7,6 +8,8 @@ import { SplineWrapper } from "@/components/spline-wrapper";
 
 const NotFoundPage = () => {
   const { t } = useLocale();
+  const backHomeScramble = useRef<ScrambleTextHandle>(null);
+  const viewProjectsScramble = useRef<ScrambleTextHandle>(null);
 
   // Keep footer visible but fixed so it doesn't push content and cause scroll.
   useEffect(() => {
@@ -46,9 +49,9 @@ const NotFoundPage = () => {
 
   return (
     <>
-      <SEO title={t("seo", "notFoundTitle") || "404 — Page Not Found"} />
+      <SEO title={t("seo", "notFoundTitle") || "404 â€” Page Not Found"} />
       <section className="relative isolate flex min-h-[calc(100dvh-var(--header-height))] w-full flex-col items-center justify-end overflow-hidden px-6 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-[calc(var(--header-height)+24px)] text-foreground">
-        {/* 3D "404" scene — transparent so the shared sky backdrop shows through */}
+        {/* 3D "404" scene â€” transparent so the shared sky backdrop shows through */}
         <div className="absolute inset-0 z-0 -translate-y-[14%] drop-shadow-[0_24px_48px_rgba(2,132,199,0.28)] sm:-translate-y-[4%] dark:drop-shadow-[0_24px_48px_rgba(0,0,0,0.55)]">
           <SplineWrapper
             scene="/assets/404.spline"
@@ -79,15 +82,21 @@ const NotFoundPage = () => {
             <Link
               to="/"
               className="cursor-can-hover group inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
+              onPointerEnter={() => backHomeScramble.current?.play()}
+              onFocus={() => backHomeScramble.current?.play()}
+              onClick={() => backHomeScramble.current?.play()}
             >
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
-              {t("common", "notFound.backHome")}
+              <ScrambleText ref={backHomeScramble} text={t("common", "notFound.backHome")} />
             </Link>
             <Link
               to="/#projects"
               className="cursor-can-hover group inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-5 py-2.5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:bg-background"
+              onPointerEnter={() => viewProjectsScramble.current?.play()}
+              onFocus={() => viewProjectsScramble.current?.play()}
+              onClick={() => viewProjectsScramble.current?.play()}
             >
-              {t("common", "notFound.viewProjects")}
+              <ScrambleText ref={viewProjectsScramble} text={t("common", "notFound.viewProjects")} />
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
           </div>
@@ -98,3 +107,4 @@ const NotFoundPage = () => {
 };
 
 export default NotFoundPage;
+
