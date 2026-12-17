@@ -44,18 +44,17 @@ export const background: Variants = {
   }
 };
 
+// Keep nav text crisp: opacity only, no CSS blur filter.
+// (A blur filter on the nav <p> made scramble text look smudged.)
 export const blur: Variants = {
   initial: {
-    filter: 'blur(0px)',
     opacity: 1
   },
   open: {
-    filter: 'blur(4px)',
-    opacity: 0.6,
+    opacity: 0.45,
     transition: { duration: 0.3 }
   },
   closed: {
-    filter: 'blur(0px)',
     opacity: 1,
     transition: { duration: 0.3 }
   }

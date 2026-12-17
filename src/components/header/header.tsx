@@ -79,8 +79,6 @@ const Header = ({ loader }: HeaderProps) => {
             to="/"
             className="flex items-center justify-center text-foreground no-underline pr-[12px]"
             onClick={handleBrandClick}
-            onPointerEnter={() => brandScramble.current?.play()}
-            onFocus={() => brandScramble.current?.play()}
           >
             <Button variant={"link"} className="text-xl">
               <ScrambleText ref={brandScramble} text={t("seo", "author") as string} />
