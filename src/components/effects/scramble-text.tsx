@@ -25,8 +25,12 @@ function ensureStyles() {
   style.id = STYLE_ID;
   // Same cyan/yellow fringe as the source, scaled by em so it stays proportional
   // at small label sizes instead of smearing into neighbouring characters.
+  // Each cell reserves the original glyph's width (ghost) so swapping to random
+  // glyphs during the scramble never changes layout size.
   style.textContent = `
-.${CELL_CLASS}{display:inline-block;text-align:center;white-space:pre}
+.${CELL_CLASS}{position:relative;display:inline-block;text-align:center;white-space:pre;vertical-align:baseline}
+.${CELL_CLASS} .scramble-live{position:absolute;inset:0;display:inline-block;text-align:center;white-space:pre;pointer-events:none}
+.${CELL_CLASS} .scramble-ghost{visibility:hidden;white-space:pre}
 .${RUN_CLASS}{text-shadow:-0.03em 0 #4fe0e8,0.03em 0 #f5cc55}
 `;
   document.head.appendChild(style);
@@ -65,10 +69,16 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
         cellsRef.current.forEach((cell, index) => {
           if (!cell) return;
           const char = chars[index];
-          cell.textContent =
+          const live = cell.firstElementChild as HTMLSpanElement | null;
+          const next =
             index < done || char === " "
               ? char
               : SET[Math.floor(Math.random() * SET.length)];
+          if (live) {
+            if (live.textContent !== next) live.textContent = next;
+          } else {
+            cell.textContent = next;
+          }
         });
       },
       [chars],
@@ -134,9 +144,21 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
 
       cellsRef.current = chars.map((char) => {
         const cell = document.createElement("span");
-        cell.textContent = char;
         cell.setAttribute("aria-hidden", "true");
         cell.className = CELL_CLASS;
+
+        // Ghost keeps the original glyph's width; live is absolutely positioned so
+        // random glyph swaps during the scramble don't reflow neighbouring layout.
+        const ghost = document.createElement("span");
+        ghost.className = "scramble-ghost";
+        ghost.textContent = char;
+
+        const live = document.createElement("span");
+        live.className = "scramble-live";
+        live.textContent = char;
+
+        cell.appendChild(ghost);
+        cell.appendChild(live);
         host.appendChild(cell);
         return cell;
       });
