@@ -142,6 +142,27 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
       });
     }, [chars, text]);
 
+    // Trigger when hovering/focusing the whole interactive container (button/link),
+    // not just the text span itself. This keeps the effect consistent for padded
+    // controls where the pointer can be over the box but outside the text.
+    useEffect(() => {
+      const host = hostRef.current;
+      if (!host) return;
+      const trigger = host.closest<HTMLElement>(
+        '[data-scramble-trigger], button, a[href], [role="button"], [role="menuitem"], [role="tab"]',
+      );
+      if (!trigger || trigger === host) return;
+
+      const onEnter = () => play();
+      const onFocusIn = () => play();
+      trigger.addEventListener("pointerenter", onEnter);
+      trigger.addEventListener("focusin", onFocusIn);
+      return () => {
+        trigger.removeEventListener("pointerenter", onEnter);
+        trigger.removeEventListener("focusin", onFocusIn);
+      };
+    }, [play]);
+
     useEffect(() => {
       const unlock = () => {
         void unlockScrambleAudio().catch(() => {
