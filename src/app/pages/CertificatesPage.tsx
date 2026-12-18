@@ -288,10 +288,35 @@ function CertificatesPage() {
                                 src={media.src}
                                 alt={media.alt}
                                 decoding="async"
+                                onLoad={
+                                  mediaIndex === 0
+                                    ? (event) => {
+                                        const section = event.currentTarget.closest(
+                                          ".cl-doc",
+                                        ) as HTMLElement | null;
+                                        section?.style.setProperty(
+                                          "--ar",
+                                          String(
+                                            event.currentTarget.naturalWidth /
+                                              event.currentTarget.naturalHeight,
+                                          ),
+                                        );
+                                      }
+                                    : undefined
+                                }
                               />
                             </div>
                           ))}
                         </div>
+                        <button
+                          type="button"
+                          className="cl-zoom"
+                          data-no-cursor-hover
+                          onClick={() => setLbIndex(docs.indexOf(doc))}
+                          aria-label={`${t("certificates", "zoom")}: ${doc.title}`}
+                        >
+                          <ZoomIcon />
+                        </button>
                       </div>
                     </div>
                     <div className="cl-viewbar">
@@ -319,15 +344,6 @@ function CertificatesPage() {
                       ) : (
                         <span />
                       )}
-                      <button
-                        type="button"
-                        className="cl-zoom"
-                        onClick={() => setLbIndex(docs.indexOf(doc))}
-                        aria-label={`${t("certificates", "zoom")}: ${doc.title}`}
-                      >
-                        <ZoomIcon />
-                        <span>{t("certificates", "zoom")}</span>
-                      </button>
                     </div>
                   </div>
 

@@ -45,6 +45,8 @@
 }
 
 .cl-doc {
+  --ar: 1.4;
+  --cl-img-h: clamp(15rem, 38vw, 28rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.75em;
@@ -54,11 +56,18 @@
 }
 @media (min-width: 920px) {
   .cl-doc {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    /* The text column takes the remaining space after the image's own width. */
+    grid-template-columns: minmax(0, calc(var(--cl-img-h) * var(--ar))) minmax(0, 1fr);
     gap: var(--cl-gap);
   }
+  .cl-doc:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--cl-img-h) * var(--ar)));
+  }
   .cl-doc:nth-child(even) .cl-stage {
-    order: 2;
+    grid-column: 2;
+  }
+  .cl-doc:nth-child(even) .cl-info {
+    grid-column: 1;
   }
 }
 
@@ -68,14 +77,23 @@
 .cl-mat {
   background: var(--cl-soft);
   border-radius: var(--cl-radius);
-  padding: clamp(0.9em, 3.4vw, 2.75em);
+  padding: 0;
 }
 .cl-flip {
   --lift: 9em;
   --flip-face: rotateY(180deg);
   position: relative;
-  aspect-ratio: 1.4;
+  height: var(--cl-img-h);
+  width: calc(var(--cl-img-h) * var(--ar));
+  max-width: 100%;
   perspective: 1800px;
+}
+@media (max-width: 919px) {
+  .cl-flip {
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ar);
+  }
 }
 .cl-flip[data-axis="x"] {
   --flip-face: rotateX(180deg);
@@ -155,18 +173,29 @@
   opacity: 1;
 }
 .cl-zoom {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  min-height: 2.5em;
-  padding: 0.4em 1em;
+  position: absolute;
+  top: 0.75em;
+  right: 0.75em;
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  width: 2.4em;
+  height: 2.4em;
   border: 1px solid var(--cl-line) !important;
   border-radius: 999px !important;
+  background: color-mix(in srgb, Canvas 82%, transparent) !important;
+  backdrop-filter: blur(4px);
+  opacity: 0.75;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.cl-zoom:hover,
+.cl-zoom:focus-visible {
+  opacity: 1;
+  transform: scale(1.06);
 }
 .cl-zoom svg {
-  width: 1em;
-  height: 1em;
-  flex: none;
+  width: 1.1em;
+  height: 1.1em;
 }
 
 .cl-info {
