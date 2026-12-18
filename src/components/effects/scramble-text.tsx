@@ -139,8 +139,18 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
       generationRef.current += 1;
       host.classList.remove(RUN_CLASS);
       stopScrambleSound();
+
+      // Measure the natural (kerned) width first so the effect never changes layout.
+      host.style.width = "";
+      host.textContent = text;
+      const naturalWidth = host.getBoundingClientRect().width;
+
       host.textContent = "";
       host.setAttribute("aria-label", text);
+      if (naturalWidth > 0) {
+        // Small buffer avoids wrap from kerning differences between split cells.
+        host.style.width = `${Math.ceil(naturalWidth) + 1}px`;
+      }
 
       cellsRef.current = chars.map((char) => {
         const cell = document.createElement("span");
