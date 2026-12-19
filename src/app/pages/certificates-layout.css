@@ -87,17 +87,27 @@
 }
 @media (min-width: 920px) {
   .cl-doc {
-    /* The text column takes the remaining space after the image's own width. */
-    grid-template-columns: minmax(0, calc(var(--cl-img-h) * var(--ar))) minmax(0, 1fr);
+    /* Image column sizes to the image; text takes the remaining width. */
+    grid-template-columns: auto minmax(0, 1fr);
     gap: var(--cl-gap);
+    align-items: start;
+  }
+  .cl-doc > .cl-stage {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .cl-doc > .cl-info {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
   }
   .cl-doc:nth-child(even) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--cl-img-h) * var(--ar)));
+    grid-template-columns: minmax(0, 1fr) auto;
   }
-  .cl-doc:nth-child(even) .cl-stage {
+  .cl-doc:nth-child(even) > .cl-stage {
     grid-column: 2;
   }
-  .cl-doc:nth-child(even) .cl-info {
+  .cl-doc:nth-child(even) > .cl-info {
     grid-column: 1;
   }
 }
