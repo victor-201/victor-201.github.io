@@ -39,23 +39,43 @@
       "recipient": "Nguyễn Văn Thắng",
       "media": [
         {
-          "src": "/assets/certificates/diploma-front.png",
+          "src": "/assets/certificates/diploma-content.png",
           "role": "content",
           "alt": "Mặt nội dung Bằng Cử nhân Công nghệ Thông tin của Nguyễn Văn Thắng tại Trường Đại học Giao thông Vận tải TP.HCM"
         },
         {
-          "src": "/assets/certificates/diploma-back.png",
+          "src": "/assets/certificates/diploma-cover.png",
           "role": "cover",
           "alt": "Bìa Bằng Cử nhân Trường Đại học Giao thông Vận tải TP.HCM"
         }
       ],
       "highlights": [
-        { "key": "classification", "label": "Xếp loại", "value": "Giỏi" },
-        { "key": "gpa", "label": "Điểm trung bình", "value": "3.36 / 4.0" },
-        { "key": "academicYear", "label": "Niên khóa", "value": "2022 – 2026" },
-        { "key": "graduationYear", "label": "Năm tốt nghiệp", "value": "2026" }
+        {
+          "key": "classification",
+          "label": "Xếp loại",
+          "value": "Giỏi"
+        },
+        {
+          "key": "gpa",
+          "label": "Điểm trung bình",
+          "value": "3.36 / 4.0"
+        },
+        {
+          "key": "academicYear",
+          "label": "Niên khóa",
+          "value": "2022 – 2026"
+        },
+        {
+          "key": "graduationYear",
+          "label": "Năm tốt nghiệp",
+          "value": "2026"
+        }
       ],
-      "meta": { "issuedYear": 2026, "gpaValue": 3.36, "gpaScale": 4.0 }
+      "meta": {
+        "issuedYear": 2026,
+        "gpaValue": 3.36,
+        "gpaScale": 4
+      }
     },
     {
       "id": "gemini-certified-student-2026",
@@ -71,12 +91,31 @@
         }
       ],
       "highlights": [
-        { "key": "level", "label": "Cấp độ", "value": "Đại học" },
-        { "key": "domain", "label": "Lĩnh vực", "value": "Ứng dụng Google AI" },
-        { "key": "issuedDate", "label": "Ngày cấp", "value": "10/02/2026" },
-        { "key": "validThrough", "label": "Hiệu lực đến", "value": "10/02/2029" }
+        {
+          "key": "level",
+          "label": "Cấp độ",
+          "value": "Đại học"
+        },
+        {
+          "key": "domain",
+          "label": "Lĩnh vực",
+          "value": "Ứng dụng Google AI"
+        },
+        {
+          "key": "issuedDate",
+          "label": "Ngày cấp",
+          "value": "10/02/2026"
+        },
+        {
+          "key": "validThrough",
+          "label": "Hiệu lực đến",
+          "value": "10/02/2029"
+        }
       ],
-      "meta": { "issuedYear": 2026, "validThroughYear": 2029 }
+      "meta": {
+        "issuedYear": 2026,
+        "validThroughYear": 2029
+      }
     }
   ]
 }
