@@ -18,22 +18,6 @@ const FALL_DURATION = 3.2;
 const SWAY_AMPLITUDE = 0.7;
 const SWAY_DURATION = 14;
 
-const projectLinks: Record<string, { label: string; href: string }[]> = {
-  "ev-charging": [
-    { label: "GitHub", href: "https://github.com/Victor-201/ev-charging-orchestration-platform" },
-    { label: "Admin Demo", href: "https://victor-ev-admin.pages.dev/" },
-    { label: "Kiosk Demo", href: "https://victor-ev-kiosk.pages.dev/" },
-  ],
-  studyhub: [
-    { label: "GitHub", href: "https://github.com/Victor-201/studyhub-platform" },
-    { label: "Demo", href: "https://victor-studyhub.pages.dev/" },
-  ],
-  victorfolio: [
-    { label: "GitHub", href: "https://github.com/Victor-201/victor-201.github.io" },
-    { label: "Demo", href: "https://victorfolio.pages.dev/" },
-  ],
-};
-
 export default function ResumePage() {
   const { t } = useLocale();
   const [footerOverlap, setFooterOverlap] = useState(0);
@@ -347,10 +331,11 @@ export default function ResumePage() {
                 <time>{freelance.period}</time>
               </div>
               <p className="meta">
-                {freelance.location} · Product:{" "}
+                {freelance.location} |{" "}
                 <a href="https://chongscam.vn/" target="_blank" rel="noreferrer">
                   chongscam.vn
-                </a>
+                </a>{" "}
+                — {freelance.product.replace("chongscam.vn — ", "")}
               </p>
               <ul>
                 {freelance.bullets.map((bullet) => (
@@ -369,15 +354,22 @@ export default function ResumePage() {
                   <time>{project.period}</time>
                 </div>
                 <p className="meta">
-                  {project.type}
-                  {project.tech ? (
-                    <span className="tech-tags">
-                      {project.tech.split(", ").map(
-                        (t: string) => <span key={t} className="tag">{t}</span>
-                      )}
-                    </span>
+                  {project.type} • {project.tech}
+                  {project.links?.length ? (
+                    <>
+                      {" | "}
+                      {project.links.map((link, index) => (
+                        <span key={link.label}>
+                          <a href={link.href} target="_blank" rel="noreferrer">
+                            {link.label}
+                          </a>
+                          {index < project.links.length - 1 ? " | " : null}
+                        </span>
+                      ))}
+                    </>
                   ) : null}
                 </p>
+                {project.meta ? <p className="meta">{project.meta}</p> : null}
                 <ul>
                   {project.bullets.map((bullet) => (
                     <li key={bullet}>{bullet}</li>
