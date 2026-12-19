@@ -15,7 +15,8 @@ import {
 
 const SET = "/\\X<>+-=[]01";
 const RUN_CLASS = "scramble-run";
-const CELL_CLASS = "scramble-cell";
+const SIZER_CLASS = "scramble-sizer";
+const LIVE_CLASS = "scramble-live";
 const STYLE_ID = "scramble-text-style";
 
 function ensureStyles() {
@@ -25,13 +26,12 @@ function ensureStyles() {
   style.id = STYLE_ID;
   // Same cyan/yellow fringe as the source, scaled by em so it stays proportional
   // at small label sizes instead of smearing into neighbouring characters.
-  // Each cell reserves the original glyph's width (ghost) so swapping to random
-  // glyphs during the scramble never changes layout size.
+  // Sizer keeps the original text in normal flow (real box size); live is
+  // absolutely positioned on top so glyph swaps never affect layout.
   style.textContent = `
-.${CELL_CLASS}{position:relative;display:inline-block;text-align:center;white-space:pre;vertical-align:baseline}
-.${CELL_CLASS} .scramble-live{position:absolute;inset:0;display:inline-block;text-align:center;white-space:pre;pointer-events:none}
-.${CELL_CLASS} .scramble-ghost{visibility:hidden;white-space:pre}
-.${RUN_CLASS}{text-shadow:-0.03em 0 #4fe0e8,0.03em 0 #f5cc55}
+.${SIZER_CLASS}{visibility:hidden;white-space:pre}
+.${LIVE_CLASS}{position:absolute;inset:0;white-space:pre;pointer-events:none}
+.${RUN_CLASS} .${LIVE_CLASS}{text-shadow:-0.03em 0 #4fe0e8,0.03em 0 #f5cc55}
 `;
   document.head.appendChild(style);
 }
@@ -49,7 +49,7 @@ interface ScrambleTextProps extends React.HTMLAttributes<HTMLElement> {
 const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
   ({ text, className, as = "span", onPointerEnter, onFocus, onClick, ...rest }, ref) => {
     const hostRef = useRef<HTMLElement | null>(null);
-    const cellsRef = useRef<HTMLSpanElement[]>([]);
+    const liveRef = useRef<HTMLSpanElement | null>(null);
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const generationRef = useRef(0);
 
@@ -66,20 +66,15 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
 
     const show = useCallback(
       (done: number) => {
-        cellsRef.current.forEach((cell, index) => {
-          if (!cell) return;
-          const char = chars[index];
-          const live = cell.firstElementChild as HTMLSpanElement | null;
-          const next =
+        const live = liveRef.current;
+        if (!live) return;
+        live.textContent = chars
+          .map((char, index) =>
             index < done || char === " "
               ? char
-              : SET[Math.floor(Math.random() * SET.length)];
-          if (live) {
-            if (live.textContent !== next) live.textContent = next;
-          } else {
-            cell.textContent = next;
-          }
-        });
+              : SET[Math.floor(Math.random() * SET.length)],
+          )
+          .join("");
       },
       [chars],
     );
@@ -139,39 +134,24 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
       generationRef.current += 1;
       host.classList.remove(RUN_CLASS);
       stopScrambleSound();
-
-      // Measure the natural (kerned) width first so the effect never changes layout.
-      host.style.width = "";
-      host.textContent = text;
-      const naturalWidth = host.getBoundingClientRect().width;
-
       host.textContent = "";
       host.setAttribute("aria-label", text);
-      if (naturalWidth > 0) {
-        // Small buffer avoids wrap from kerning differences between split cells.
-        host.style.width = `${Math.ceil(naturalWidth) + 1}px`;
-      }
 
-      cellsRef.current = chars.map((char) => {
-        const cell = document.createElement("span");
-        cell.setAttribute("aria-hidden", "true");
-        cell.className = CELL_CLASS;
+      // Sizer stays in normal flow and defines the box size (original text).
+      // Live overlay renders the scramble animation on top without affecting layout.
+      const sizer = document.createElement("span");
+      sizer.className = SIZER_CLASS;
+      sizer.textContent = text;
+      sizer.setAttribute("aria-hidden", "true");
 
-        // Ghost keeps the original glyph's width; live is absolutely positioned so
-        // random glyph swaps during the scramble don't reflow neighbouring layout.
-        const ghost = document.createElement("span");
-        ghost.className = "scramble-ghost";
-        ghost.textContent = char;
+      const live = document.createElement("span");
+      live.className = LIVE_CLASS;
+      live.textContent = text;
+      live.setAttribute("aria-hidden", "true");
 
-        const live = document.createElement("span");
-        live.className = "scramble-live";
-        live.textContent = char;
-
-        cell.appendChild(ghost);
-        cell.appendChild(live);
-        host.appendChild(cell);
-        return cell;
-      });
+      host.appendChild(sizer);
+      host.appendChild(live);
+      liveRef.current = live;
     }, [chars, text]);
 
     // Trigger when hovering/focusing the whole interactive container (button/link),
@@ -227,7 +207,7 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
     return (
       <Tag
         ref={hostRef as React.Ref<HTMLSpanElement & HTMLParagraphElement>}
-        className={cn("inline-block whitespace-pre", className)}
+        className={cn("relative inline-block whitespace-pre", className)}
         aria-label={text}
         onPointerEnter={(event: React.PointerEvent<HTMLElement>) => {
           play();
