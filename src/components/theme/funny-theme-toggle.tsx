@@ -197,7 +197,10 @@ export default function FunnyThemeToggle({
           <span className="sr-only">Toggle theme</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="z-99999 flex flex-col items-center gap-2 w-80 md:w-auto md:max-w-105">
+      <PopoverContent
+        className="z-99999 flex flex-col items-center gap-2 w-80 md:w-auto md:max-w-105"
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
         <p className="text-sm text-center">
           {
             t("common", "theme.light")[
@@ -205,12 +208,12 @@ export default function FunnyThemeToggle({
             ]
           }
         </p>
-        <Button
-          onClick={goLight}
-          onPointerEnter={() => goLightScramble.current?.play()}
-          onFocus={() => goLightScramble.current?.play()}
-        >
-          <ScrambleText ref={goLightScramble} text={t("common", "buttons.goLight")} />
+        <Button onClick={goLight}>
+          <ScrambleText
+            ref={goLightScramble}
+            text={t("common", "buttons.goLight")}
+            trigger="click"
+          />
         </Button>
       </PopoverContent>
     </Popover>
