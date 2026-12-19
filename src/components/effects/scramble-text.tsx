@@ -44,10 +44,24 @@ interface ScrambleTextProps extends React.HTMLAttributes<HTMLElement> {
   text: string;
   className?: string;
   as?: "span" | "p";
+  /** auto = hover/focus/click; click = only on click; manual = only via ref.play() */
+  trigger?: "auto" | "click" | "manual";
 }
 
 const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
-  ({ text, className, as = "span", onPointerEnter, onFocus, onClick, ...rest }, ref) => {
+  (
+    {
+      text,
+      className,
+      as = "span",
+      trigger = "auto",
+      onPointerEnter,
+      onFocus,
+      onClick,
+      ...rest
+    },
+    ref,
+  ) => {
     const hostRef = useRef<HTMLElement | null>(null);
     const liveRef = useRef<HTMLSpanElement | null>(null);
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -158,22 +172,23 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
     // not just the text span itself. This keeps the effect consistent for padded
     // controls where the pointer can be over the box but outside the text.
     useEffect(() => {
+      if (trigger !== "auto") return;
       const host = hostRef.current;
       if (!host) return;
-      const trigger = host.closest<HTMLElement>(
+      const triggerEl = host.closest<HTMLElement>(
         '[data-scramble-trigger], button, a[href], [role="button"], [role="menuitem"], [role="tab"]',
       );
-      if (!trigger || trigger === host) return;
+      if (!triggerEl || triggerEl === host) return;
 
       const onEnter = () => play();
       const onFocusIn = () => play();
-      trigger.addEventListener("pointerenter", onEnter);
-      trigger.addEventListener("focusin", onFocusIn);
+      triggerEl.addEventListener("pointerenter", onEnter);
+      triggerEl.addEventListener("focusin", onFocusIn);
       return () => {
-        trigger.removeEventListener("pointerenter", onEnter);
-        trigger.removeEventListener("focusin", onFocusIn);
+        triggerEl.removeEventListener("pointerenter", onEnter);
+        triggerEl.removeEventListener("focusin", onFocusIn);
       };
-    }, [play]);
+    }, [play, trigger]);
 
     useEffect(() => {
       const unlock = () => {
@@ -210,15 +225,15 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
         className={cn("relative inline-block whitespace-pre", className)}
         aria-label={text}
         onPointerEnter={(event: React.PointerEvent<HTMLElement>) => {
-          play();
+          if (trigger === "auto") play();
           onPointerEnter?.(event);
         }}
         onFocus={(event: React.FocusEvent<HTMLElement>) => {
-          play();
+          if (trigger === "auto") play();
           onFocus?.(event);
         }}
         onClick={(event: React.MouseEvent<HTMLElement>) => {
-          play();
+          if (trigger !== "manual") play();
           onClick?.(event);
         }}
         {...rest}
