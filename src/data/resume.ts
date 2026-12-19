@@ -3,6 +3,7 @@
  * ---------------------------------------------------------------------------
  * Source of truth for the public resume content.
  * All text is intentionally kept in English for the resume.
+ * Keep in sync with public/assets/cv/NguyenVanThang_Resume.{html,pdf}.
  */
 
 // Personal Info
@@ -20,13 +21,13 @@ export const personal = {
 
   website: {
     label: "victorfolio.pages.dev",
-    url: "https://victorfolio.pages.dev/",
+    url: "https://victorfolio.pages.dev",
   },
 
   avatar: "/assets/cv/avatar.png",
   initials: "NVT",
 
-  bio: "Full-Stack Developer with a Bachelor’s degree in Information Technology, experienced in leading a four-developer team from client requirements to production deployment. Strong backend focus on Node.js, NestJS, PostgreSQL, concurrency control, and event-driven microservices built and deployed independently, complemented by React, Next.js, and TypeScript. Focused on maintainable code, reliable APIs, and scalable software.",
+  bio: "Full-Stack Developer (B.Sc. Information Technology, 2026) building features end to end with React/Next.js, NestJS and PostgreSQL. Architected an 8-service EV charging platform (124 REST endpoints, 359 backend tests) with row-locked booking and a Transactional Outbox, and led a four-developer team from client requirements to production handover.",
 };
 
 // Education
@@ -40,14 +41,16 @@ export const education = {
 
 // Freelance / Professional Experience
 export const freelance = {
-  period: "Jan 2025 – Present",
-  title: "Freelance Full-Stack Developer — chongscam.vn",
+  period: "Feb 2026 – Jun 2026",
+  title: "Freelance Full-Stack Developer",
   location: "Remote / Project-based",
+  product: "chongscam.vn — scam-report lookup and transaction intermediary verification platform",
 
   bullets: [
-    "Led a team of four developers to deliver a web platform for scam-report lookup and transaction intermediary verification, from requirements to production deployment, then handed the product over to the client.",
-    "Gathered client requirements, designed the system and UI, and coordinated team implementation.",
-    "Built React/TypeScript interfaces and Express.js REST APIs with PostgreSQL data modeling, input validation, and JWT authentication; used Docker and GitHub Actions for packaging and automated builds.",
+    "Led a four-developer team from client requirements to production release and client handover; the team delivered 141 REST endpoints, 30 tables, 32 pages, Socket.IO chat and a Telegram bot (NestJS, React/TypeScript, PostgreSQL).",
+    "Architected the system and designed the UI; set up the project structure and Git conventions, reviewed code and wrote 38 backend unit test cases.",
+    "Secured the platform with cookie sessions, CSRF protection, PBKDF2, TOTP MFA, RBAC, rate limiting and Turnstile.",
+    "Shipped with multi-stage Docker builds and a production Docker Compose stack (PostgreSQL, Redis, backups).",
   ],
 };
 
@@ -58,48 +61,64 @@ export const projects = [
     period: "May 2026 – Sep 2026",
     title: "EV Charging Orchestration Platform",
     type: "Capstone Project (Individual)",
-    tech: "NestJS, TypeORM, PostgreSQL, Redis, RabbitMQ",
+    tech: "NestJS, Next.js, TypeScript, PostgreSQL, RabbitMQ",
+    meta: "8 services • 124 REST endpoints • 69 entities • 359 backend tests (85.54% coverage on session-service domain layer) • 5 GitHub Actions workflows • deployed on Render",
+    links: [
+      { label: "GitHub", href: "https://github.com/Victor-201/ev-charging-orchestration-platform" },
+      { label: "Admin Demo", href: "https://victor-ev-admin.pages.dev" },
+      { label: "Kiosk Demo", href: "https://victor-ev-kiosk.pages.dev" },
+    ],
 
     description:
       "Distributed system for real-time EV charging, telemetry, and slot booking.",
 
     bullets: [
-      "Implemented PostgreSQL row-level locking (SELECT FOR UPDATE) and overlap checks in a single transaction to prevent double-booking in the reservation flow; unit-tested booking logic at 85–99% statement coverage.",
-      "Designed and built an eight-service NestJS platform (120+ REST endpoints, 69 entities, 360 tests) for reservations, priority queues, charging sessions, and telemetry; integrated VNPay payments and TOTP MFA.",
-      "Used Redis (ioredis) for IP-based login rate limiting and failed-login counters, plus read-through caching of charger availability with single-flight locks against cache stampedes and geo search for nearby stations.",
-      "Applied the Transactional Outbox pattern with RabbitMQ for reliable event publication, with idempotent consumers to tolerate duplicate deliveries. Deployed on Render and Cloudflare Pages.",
-    ],
-  },
-
-  {
-    id: "studyhub",
-    period: "Nov 2025 – Sep 2026",
-    title: "StudyHub — Collaborative Social Learning Platform",
-    type: "Academic Project (Individual)",
-    tech: "React, Express.js, Kong, MySQL, MongoDB, Socket.IO, RabbitMQ",
-
-    description:
-      "Microservices platform for study groups, document sharing, and real-time chat.",
-
-    bullets: [
-      "Designed and built six microservices (auth, users, study groups, documents, chat, notifications) with 110+ REST endpoints behind a Kong API Gateway; used Docker Compose locally and deployed on Render.",
-      "Implemented OAuth 2.0 login with four providers (Google, Facebook, GitHub, LinkedIn), JWT access/refresh tokens, and RBAC; used MySQL and MongoDB for service-specific storage, Socket.IO for real-time chat, and RabbitMQ with a Transactional Outbox for asynchronous notifications.",
+      "Engineered the booking flow from UI to database: kiosk/web-admin → NestJS REST API → one PostgreSQL transaction that locks the charger (SELECT ... FOR UPDATE) and checks time overlap to prevent double-booking.",
+      "Implemented a Transactional Outbox in the same transaction, relayed to RabbitMQ with retry and dead-letter; added idempotent consumers (processed_events by eventId) and idempotency keys.",
+      "Built the Next.js web-admin (TypeScript strict, 43 TSX files) streaming real-time charger telemetry over WebSocket.",
+      "Secured 6 services with JWT access/refresh rotation (old session revoked, new token hashed), TOTP MFA, RBAC guards and DTO validation.",
     ],
   },
 
   {
     id: "victorfolio",
-    period: "Aug 2025 – Sep 2026",
-    title: "Victorfolio — Developer Portfolio & Real-Time Web App",
+    period: "Aug 2025 – Present",
+    title: "Victorfolio — Developer Portfolio",
     type: "Personal Project (Individual)",
-    tech: "React 19, TypeScript, Tailwind CSS, Socket.IO",
+    tech: "React 19, TypeScript, Spline, GSAP, Tailwind CSS, Radix UI, Socket.IO",
+    links: [
+      { label: "GitHub", href: "https://github.com/Victor-201" },
+      { label: "Demo", href: "https://victorfolio.pages.dev" },
+    ],
 
     description:
-      "Interactive portfolio with real-time visitor features and reusable UI components.",
+      "Interactive portfolio with 3D hero, animations, and real-time visitor features.",
 
     bullets: [
-      "Built a bilingual (English/Vietnamese), responsive portfolio with dark/light theme using Radix UI and Tailwind.",
-      "Implemented real-time visitor presence and cursor sync with Socket.IO; deployed on Cloudflare Pages.",
+      "Built an interactive 3D keyboard hero from a Spline model, animated per section (separate desktop and mobile states) with GSAP ScrollTrigger and Lenis; keycap hover and press events show each skill's details. Lazy-loaded with a WebGL fallback if the scene fails.",
+      "Built a bilingual (EN/VI) portfolio with dark/light theme and real-time visitor presence and cursor sync (Socket.IO), deployed on Cloudflare Pages.",
+      "Added a Gemini chat assistant behind a Cloudflare Pages Function with rate limiting, CORS and prompt-injection protection.",
+    ],
+  },
+
+  {
+    id: "studyhub",
+    period: "Nov 2025 – May 2026",
+    title: "StudyHub — Collaborative Social Learning Platform",
+    type: "Academic Project (Individual)",
+    tech: "React, Vite, Redux Toolkit, Express.js, Kong, MySQL, MongoDB, RabbitMQ",
+    links: [
+      { label: "GitHub", href: "https://github.com/Victor-201/studyhub-platform" },
+      { label: "Demo", href: "https://victor-studyhub.pages.dev" },
+    ],
+
+    description:
+      "Microservices platform for study groups, document sharing, and real-time chat.",
+
+    bullets: [
+      "Architected 6 domain microservices behind a Kong API Gateway (125 route handlers), choosing MySQL for relational data and MongoDB for document-style content.",
+      "Integrated OAuth 2.0 sign-in (Google, Facebook, GitHub, LinkedIn) with JWT and RBAC, Socket.IO chat and RabbitMQ notifications.",
+      "Built the React 18 + Vite 7 client (59 components/pages) with Redux Toolkit and i18next (EN/VI).",
     ],
   },
 ];
@@ -112,34 +131,30 @@ export const skills: { category: string; items: string[] }[] = [
   },
   {
     category: "Frontend",
-    items: ["React", "Next.js", "Redux Toolkit", "Tailwind CSS", "Radix UI", "HTML5", "CSS3"],
+    items: ["React", "Next.js", "Redux Toolkit", "Tailwind CSS"],
   },
   {
     category: "Backend",
-    items: ["Node.js", "NestJS", "Express.js", "REST APIs", "TypeORM", "Socket.IO"],
+    items: ["Node.js", "NestJS", "Express.js", "REST APIs", "JWT/RBAC", "Socket.IO", "OAuth 2.0", "TOTP MFA"],
   },
   {
-    category: "Databases & Caching",
-    items: ["PostgreSQL", "MySQL", "MongoDB", "Redis"],
+    category: "Databases & Messaging",
+    items: ["PostgreSQL", "MySQL", "MongoDB", "Redis", "RabbitMQ"],
   },
   {
-    category: "Architecture & Messaging",
-    items: ["Microservices", "API Gateway", "RabbitMQ", "Transactional Outbox", "Pessimistic Locking"],
+    category: "DevOps & Testing",
+    items: ["Docker", "GitHub Actions", "Jest", "Git", "Render", "Cloudflare Pages"],
   },
   {
-    category: "Security",
-    items: ["JWT", "OAuth 2.0", "RBAC", "TOTP/MFA"],
+    category: "Architecture",
+    items: ["Microservices", "Transactional Outbox", "Kong Gateway"],
   },
-  {
-    category: "DevOps & Tools",
-    items: ["Docker", "GitHub Actions", "Render", "Cloudflare Pages", "Jest", "Supertest", "Git", "Postman"],
-  }
 ];
 
 // Resume Download
 export const cvFile = {
-  path: "/assets/cv/Nguyen_Van_Thang_Full-Stack_Developer_FINAL.pdf",
-  name: "CV_Nguyen_Van_Thang_Full-Stack_Developer_FINAL.pdf",
+  path: "/assets/cv/NguyenVanThang_Resume.pdf",
+  name: "NguyenVanThang_Resume.pdf",
 };
 
 // Footer
