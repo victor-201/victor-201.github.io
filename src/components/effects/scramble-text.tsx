@@ -44,8 +44,8 @@ interface ScrambleTextProps extends React.HTMLAttributes<HTMLElement> {
   text: string;
   className?: string;
   as?: "span" | "p";
-  /** auto = hover/focus/click; click = only on click; manual = only via ref.play() */
-  trigger?: "auto" | "click" | "manual";
+  /** auto = hover only (whole container); manual = only via ref.play() */
+  trigger?: "auto" | "manual";
 }
 
 const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
@@ -168,7 +168,7 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
       liveRef.current = live;
     }, [chars, text]);
 
-    // Trigger when hovering/focusing the whole interactive container (button/link),
+    // Trigger when hovering the whole interactive container (button/link),
     // not just the text span itself. This keeps the effect consistent for padded
     // controls where the pointer can be over the box but outside the text.
     useEffect(() => {
@@ -181,12 +181,9 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
       if (!triggerEl || triggerEl === host) return;
 
       const onEnter = () => play();
-      const onFocusIn = () => play();
       triggerEl.addEventListener("pointerenter", onEnter);
-      triggerEl.addEventListener("focusin", onFocusIn);
       return () => {
         triggerEl.removeEventListener("pointerenter", onEnter);
-        triggerEl.removeEventListener("focusin", onFocusIn);
       };
     }, [play, trigger]);
 
@@ -229,11 +226,9 @@ const ScrambleText = forwardRef<ScrambleTextHandle, ScrambleTextProps>(
           onPointerEnter?.(event);
         }}
         onFocus={(event: React.FocusEvent<HTMLElement>) => {
-          if (trigger === "auto") play();
           onFocus?.(event);
         }}
         onClick={(event: React.MouseEvent<HTMLElement>) => {
-          if (trigger !== "manual") play();
           onClick?.(event);
         }}
         {...rest}

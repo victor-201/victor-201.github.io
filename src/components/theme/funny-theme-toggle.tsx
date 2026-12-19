@@ -212,7 +212,7 @@ export default function FunnyThemeToggle({
           <ScrambleText
             ref={goLightScramble}
             text={t("common", "buttons.goLight")}
-            trigger="click"
+            trigger="manual"
           />
         </Button>
       </PopoverContent>

@@ -14,8 +14,6 @@ function FooterLinkButton({ title, href }: { title: string; href: string }) {
       className="text-xs underline-offset-4 hover:underline"
       to={href}
       onPointerEnter={() => ref.current?.play()}
-      onFocus={() => ref.current?.play()}
-      onClick={() => ref.current?.play()}
     >
       <Button variant="link">
         <ScrambleText ref={ref} text={title} />
