@@ -85,7 +85,9 @@ function CertificatesPage() {
   const shadowRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const busyRefs = useRef<Record<string, boolean>>({});
 
-  const roleOf = (doc: CertificateDocument) => views[doc.id] ?? doc.media[0].role;
+  const roleOf = (doc: CertificateDocument) =>
+    views[doc.id] ??
+    (doc.media.find((media) => media.role === "content") ?? doc.media[0]).role;
   const stateOf = (doc: CertificateDocument): FlipState =>
     doc.media.findIndex((media) => media.role === roleOf(doc)) === 1 ? "down" : "up";
 
