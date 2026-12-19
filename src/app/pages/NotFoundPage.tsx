@@ -83,8 +83,6 @@ const NotFoundPage = () => {
               to="/"
               className="cursor-can-hover group inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
               onPointerEnter={() => backHomeScramble.current?.play()}
-              onFocus={() => backHomeScramble.current?.play()}
-              onClick={() => backHomeScramble.current?.play()}
             >
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
               <ScrambleText ref={backHomeScramble} text={t("common", "notFound.backHome")} />
@@ -93,8 +91,6 @@ const NotFoundPage = () => {
               to="/#projects"
               className="cursor-can-hover group inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-5 py-2.5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:bg-background"
               onPointerEnter={() => viewProjectsScramble.current?.play()}
-              onFocus={() => viewProjectsScramble.current?.play()}
-              onClick={() => viewProjectsScramble.current?.play()}
             >
               <ScrambleText ref={viewProjectsScramble} text={t("common", "notFound.viewProjects")} />
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

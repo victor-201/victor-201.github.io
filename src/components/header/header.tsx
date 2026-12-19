@@ -78,7 +78,6 @@ const Header = ({ loader }: HeaderProps) => {
             className="flex items-center justify-center text-foreground no-underline pr-[12px]"
             onClick={handleBrandClick}
             onPointerEnter={() => brandScramble.current?.play()}
-            onFocus={() => brandScramble.current?.play()}
           >
             <Button variant={"link"} className="text-xl">
               <ScrambleText ref={brandScramble} text={t("seo", "author") as string} />
@@ -105,7 +104,6 @@ const Header = ({ loader }: HeaderProps) => {
                 setIsActive(!isActive);
               }}
               onPointerEnter={playMenuScramble}
-              onFocus={playMenuScramble}
               className={cn(
                 "m-0 p-0 h-10 bg-transparent flex items-center justify-center gap-3 cursor-pointer",
               )}

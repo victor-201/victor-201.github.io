@@ -25,11 +25,9 @@ export default function LocaleToggle({ className }: LocaleToggleProps) {
       variant="ghost"
       whileTap={{ scale: 0.95 }}
       onClick={() => {
-        scramble.current?.play();
         setLocale(isEn ? "vi" : "en");
       }}
       onPointerEnter={() => scramble.current?.play()}
-      onFocus={() => scramble.current?.play()}
       className={cn(
         "flex items-center whitespace-nowrap font-medium h-10 rounded-none! border-none! bg-transparent! p-0! shadow-none gap-0",
         className,

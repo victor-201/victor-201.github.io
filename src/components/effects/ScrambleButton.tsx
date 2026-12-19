@@ -18,11 +18,9 @@ export function ScrambleButton({ text, leading, trailing, ...props }: ScrambleBu
         props.onPointerEnter?.(event);
       }}
       onFocus={(event) => {
-        ref.current?.play();
         props.onFocus?.(event);
       }}
       onClick={(event) => {
-        ref.current?.play();
         props.onClick?.(event);
       }}
     >
