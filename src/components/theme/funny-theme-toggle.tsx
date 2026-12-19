@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "../ui/use-toast";
 import { useLocale } from "@/locales/use-locale";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import ScrambleText, { type ScrambleTextHandle } from "../effects/scramble-text";
+import ScrambleText from "../effects/scramble-text";
 
 export default function FunnyThemeToggle({
   className,
@@ -26,7 +26,6 @@ export default function FunnyThemeToggle({
   const [lightCount, setLightCount] = React.useState(0);
   const [popoverOpen, setPopoverOpen] = React.useState(false);
   const { toast } = useToast();
-  const goLightScramble = React.useRef<ScrambleTextHandle>(null);
 
   const toggleTheme = async (newTheme: string, event: React.MouseEvent) => {
     if (!document.startViewTransition || !event) {
@@ -209,11 +208,7 @@ export default function FunnyThemeToggle({
           }
         </p>
         <Button onClick={goLight}>
-          <ScrambleText
-            ref={goLightScramble}
-            text={t("common", "buttons.goLight")}
-            trigger="manual"
-          />
+          <ScrambleText text={t("common", "buttons.goLight")} />
         </Button>
       </PopoverContent>
     </Popover>
