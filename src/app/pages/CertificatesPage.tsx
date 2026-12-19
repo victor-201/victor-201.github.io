@@ -183,23 +183,17 @@ function CertificatesPage() {
         description={t("seo", "certificatesPageDescription")}
       />
       <div className="px-4 pb-24 pt-[120px] text-foreground sm:px-6">
-        <div className="mx-auto flex max-w-[72rem] justify-end">
-          <Link
-            to="/resume"
-            className="cursor-can-hover inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <FileText className="h-3.5 w-3.5" />
-            {t("common", "certificates.viewResume")}
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
         <div className="cl" id="cl">
           <section className="cl-intro">
-            <h1 className="text-center text-4xl font-extrabold tracking-tight">
+            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
               {t("certificates", "layoutTitle")}
             </h1>
-            <p>{t("certificates", "layoutLead")}</p>
+            <p className="cl-lead">{t("certificates", "layoutLead")}</p>
+            <Link to="/resume" className="cl-resume-link cursor-can-hover">
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>{t("common", "certificates.viewResume")}</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </section>
 
           <div>
