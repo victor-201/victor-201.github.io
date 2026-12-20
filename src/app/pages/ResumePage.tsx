@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+﻿import { Fragment, useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { Download } from "lucide-react";
 import { useLocale } from "@/locales/use-locale";
@@ -17,6 +17,16 @@ const PAPER_W = 794;
 const FALL_DURATION = 3.2;
 const SWAY_AMPLITUDE = 0.7;
 const SWAY_DURATION = 14;
+
+// Mirrors the supplied resume HTML: which comma-separated items are emphasised.
+const skillEmphasis: Record<string, number> = {
+  Languages: 3,
+  Frontend: 2,
+  Backend: 5,
+  "Databases & Messaging": 1,
+  "DevOps & Testing": 4,
+  Architecture: 0,
+};
 
 export default function ResumePage() {
   const { t } = useLocale();
@@ -131,22 +141,22 @@ export default function ResumePage() {
     link.remove();
   };
 
+  const renderBullet = (bullet: string) => {
+    const marker = "double-booking";
+    const index = bullet.indexOf(marker);
+    if (index === -1) return bullet;
+    return (
+      <>
+        {bullet.slice(0, index)}
+        <span style={{ whiteSpace: "nowrap" }}>{marker}</span>
+        {bullet.slice(index + marker.length)}
+      </>
+    );
+  };
+
   return (
     <div className="resume-page-wrapper relative min-h-screen bg-transparent pb-24 pt-[100px] print:min-h-0 print:bg-white print:p-0">
       <style>{`
-        :root {
-          --cv-primary: rgb(30 64 175);
-          --cv-primary-light: rgb(59 130 246);
-          --cv-primary-dark: rgb(18 52 101);
-          --cv-accent: rgb(168 85 247);
-          --cv-dark: rgb(17 24 39);
-          --cv-dark-light: rgb(30 41 59);
-          --cv-medium: rgb(100 116 139);
-          --cv-text: rgb(30 41 59);
-          --cv-text-light: rgb(107 114 128);
-          --cv-border: rgb(203 213 225);
-        }
-
         @media print {
           * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
@@ -156,136 +166,159 @@ export default function ResumePage() {
           perspective: 2400px;
           transform-style: preserve-3d;
         }
+
+        /* Exact styling from the supplied NguyenVanThang_Resume.html */
         .cv-doc {
-          width: 210mm;
-          min-height: 297mm;
-          margin: 28px auto auto;
-          padding: 24mm 20mm 20mm;
+          --ink: #000;
+          --text: #111;
+          --muted: #444;
+          --accent: #000;
+          --rule: #000;
+          width: 595.28pt;
+          min-height: 841.89pt;
+          margin: 0 auto;
+          padding: 30pt 38pt 0;
           background: #fff;
-          color: var(--cv-text);
-          font-family: "Inter", "Arial", "Helvetica", sans-serif;
-          font-synthesis: none;
-          font-size: 10pt;
-          line-height: 1.3;
-          font-weight: 400;
-          box-shadow: 0 0 0 1px var(--cv-border), 0 8px 32px rgba(0,0,0,0.08);
+          color: var(--text);
+          font-family: "Liberation Sans", Helvetica, Arial, sans-serif;
+          font-size: 9.2pt;
+          line-height: 12.4pt;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.08);
           position: relative;
           overflow: hidden;
-          border-radius: 4px;
+          border-radius: 2px;
         }
-        .cv-doc::before {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 4px;
-          background: linear-gradient(90deg, var(--cv-primary), var(--cv-accent));
-          border-radius: 4px 4px 0 0;
-          z-index: 1;
+        .cv-doc a {
+          color: #1a3c8f;
+          text-decoration: none;
         }
+        .cv-doc a:focus-visible {
+          outline: 2px solid #1a3c8f;
+          outline-offset: 2px;
+        }
+        .cv-doc p { margin: 0; }
         .cv-doc header {
           text-align: center;
-          margin-bottom: 16px;
-          padding-bottom: 16px;
-          border-bottom: 1px solid var(--cv-border);
-          position: relative;
-          z-index: 2;
+          padding-bottom: 0;
         }
         .cv-doc h1 {
-          font-size: 26pt;
-          line-height: 1.1;
-          margin: 0 0 4px;
-          letter-spacing: .25px;
+          margin: 0;
+          font-size: 22pt;
+          line-height: 26pt;
+          letter-spacing: .5pt;
+          color: #000;
           font-weight: 700;
-          color: var(--cv-dark);
         }
         .cv-doc .role {
-          font-size: 12pt;
-          font-weight: 600;
-          color: var(--cv-primary);
-          letter-spacing: 1px;
-          margin: 0 0 8px;
-          text-transform: uppercase;
-        }
-        .cv-doc .contact-info {
-          font-size: 9pt;
-          color: var(--cv-text-light);
-          margin-bottom: 12px;
-        }
-        .cv-doc .contact-info a {
-          color: var(--cv-primary);
-          text-decoration: underline;
-          text-underline-offset: 2px;
-        }
-        .cv-doc .contact-info span:not(:last-child) { margin-right: 12px; }
-        .cv-doc h2 {
-          font-size: 11pt;
-          color: var(--cv-primary);
-          border-bottom: 1px solid var(--cv-border);
-          padding-bottom: 6px;
-          margin: 20px 0 12px;
-          letter-spacing: .4px;
-          font-weight: 600;
-          text-transform: uppercase;
-        }
-        .cv-doc h3 {
           font-size: 10.5pt;
-          margin: 0 0 6px;
-          font-weight: 600;
-          color: var(--cv-dark);
+          line-height: 14pt;
+          font-weight: 700;
+          color: #000;
+          margin-top: 0;
         }
-        .cv-doc .heading {
+        .cv-doc .contact {
+          margin-top: 3pt;
+          color: var(--text);
+          font-size: 9pt;
+          line-height: 13pt;
+        }
+        .cv-doc .contact i {
+          font-style: normal;
+          color: var(--rule);
+          padding: 0 4pt;
+        }
+        .cv-doc h2 {
+          font-size: 10pt;
+          line-height: 12pt;
+          letter-spacing: .4pt;
+          text-transform: uppercase;
+          color: #000;
+          font-weight: 700;
+          margin: 10pt 0 4pt;
+          padding-bottom: 1pt;
+          border-bottom: .8pt solid #000;
+        }
+        .cv-doc .sum { text-align: justify; }
+        .cv-doc .skills {
+          display: grid;
+          grid-template-columns: 118pt 1fr;
+          row-gap: 1.6pt;
+        }
+        .cv-doc .skills .l {
+          font-weight: 700;
+          color: var(--ink);
+        }
+        .cv-doc .skills .w,
+        .cv-doc .skills .s {
+          color: inherit;
+          font-weight: 400;
+        }
+        .cv-doc .row {
           display: flex;
           justify-content: space-between;
+          gap: 8pt;
           align-items: baseline;
-          flex-wrap: wrap;
-          gap: 8px 12px;
-          margin-bottom: 8px;
         }
-        .cv-doc time {
-          font-size: 9pt;
-          color: var(--cv-text-light);
+        .cv-doc .row .t {
+          font-weight: 700;
+          color: var(--ink);
+          font-size: 10pt;
+        }
+        .cv-doc .row .d {
+          color: var(--muted);
           white-space: nowrap;
-        }
-        .cv-doc p { margin: 4px 0; }
-        .cv-doc ul { list-style: disc; margin: 4px 0 0; padding-left: 20px; }
-        .cv-doc li { margin: 2px 0; }
-        .cv-doc .entry { margin-bottom: 8px; break-inside: avoid; }
-        .cv-doc .skills p { margin: 3px 0 0; }
-        .cv-doc section { margin-top: 24px; }
-        .cv-doc section:first-of-type { margin-top: 8px; }
-        .tech-tags .tag {
-          display: inline-block;
-          font-size: 8.5pt;
-          padding: 2px 6px;
-          background: rgba(59, 130, 246, 0.15);
-          color: var(--cv-primary);
-          border: 1px solid rgba(59, 130, 246, 0.3);
-          border-radius: 3px;
-          margin-right: 4px;
-          margin-bottom: 4px;
-        }
-        .skills-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-          gap: 8px;
-        }
-        .skills-grid span {
           font-size: 9pt;
-          color: var(--cv-text-light);
         }
-        .skills-grid strong {
-          display: block;
-          font-size: 9pt;
-          color: var(--cv-primary);
-          margin-bottom: 2px;
+        .cv-doc .sub {
+          color: var(--muted);
+          font-size: 8.8pt;
+        }
+        .cv-doc .sub .stack { color: var(--text); }
+        .cv-doc .meta {
+          font-size: 8.8pt;
+          color: var(--muted);
+          margin-top: 1pt;
+        }
+        .cv-doc ul {
+          margin: 2.2pt 0 0;
+          padding: 0;
+          list-style: none;
+        }
+        .cv-doc li {
+          position: relative;
+          padding-left: 10pt;
+          text-align: justify;
+          margin-bottom: .8pt;
+        }
+        .cv-doc li:before {
+          content: "";
+          position: absolute;
+          left: 1pt;
+          top: 4.9pt;
+          width: 3pt;
+          height: 3pt;
+          background: var(--accent);
+          border-radius: 50%;
+        }
+        .cv-doc .item+.item { margin-top: 6pt; }
+
+        @media screen and (max-width: 800px) {
+          .cv-doc { width: 100%; padding: 20px 16px; }
+          .cv-doc .row { flex-direction: column; gap: 0; }
+          .cv-doc .skills { grid-template-columns: 1fr; }
+          .cv-doc .row .d { white-space: normal; }
+        }
+        @media print {
+          .cv-doc {
+            margin: 0;
+            min-height: 0;
+            box-shadow: none;
+            border-radius: 0;
+          }
         }
         @media (prefers-reduced-motion: reduce) {
           .cv-fall-path, .cv-doc { animation: none !important; transform: none !important; }
-          .skills-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
         }
-        .cv-doc a:focus-visible { outline: 2px solid var(--cv-primary); outline-offset: 2px; }
       `}</style>
 
       <motion.div
@@ -299,113 +332,108 @@ export default function ResumePage() {
         >
           <header>
             <h1>{personal.fullName.toUpperCase()}</h1>
-            <p className="role">{personal.role.toUpperCase()}</p>
-            <div className="contact-info">
+            <div className="role">{personal.role}</div>
+            <div className="contact">
               <a href={`mailto:${personal.email}`}>{personal.email}</a>
-              <span aria-hidden="true"> | </span>
-              <span>{personal.phone}</span>
-              <span aria-hidden="true"> | </span>
-              <span>{personal.location}</span>
+              <i>|</i>
+              {personal.phone}
+              <i>|</i>
+              {personal.location}
             </div>
-            <div style={{ fontSize: '9pt', color: 'rgb(107 114 128)', marginTop: '8px' }}>
+            <div className="contact" style={{ marginTop: 0 }}>
               <a href={personal.github.url} target="_blank" rel="noreferrer">
                 {personal.github.label}
               </a>
-              <span aria-hidden="true"> | </span>
+              <i>|</i>
               <a href={personal.website.url} target="_blank" rel="noreferrer">
                 {personal.website.label}
               </a>
             </div>
           </header>
 
-          <section>
-            <h2>PROFESSIONAL SUMMARY</h2>
-            <p>{personal.bio}</p>
-          </section>
+          <h2>Professional Summary</h2>
+          <p className="sum">{personal.bio}</p>
 
-          <section>
-            <h2>{sections.freelance.toUpperCase()}</h2>
-            <article className="entry">
-              <div className="heading">
-                <h3>{freelance.title}</h3>
-                <time>{freelance.period}</time>
+          <h2>{sections.skills}</h2>
+          <div className="skills">
+            {skills.map((group) => {
+              const emphasis = skillEmphasis[group.category] ?? 0;
+              return (
+                <Fragment key={group.category}>
+                  <div className="l">{group.category}</div>
+                  <div>
+                    {group.items.map((item, index) => (
+                      <Fragment key={item}>
+                        {index > 0 ? ", " : null}
+                        <span className={index < emphasis ? "s" : "w"}>{item}</span>
+                      </Fragment>
+                    ))}
+                  </div>
+                </Fragment>
+              );
+            })}
+          </div>
+
+          <h2>{sections.freelance}</h2>
+          <div className="item">
+            <div className="row">
+              <span className="t">{freelance.title}</span>
+              <span className="d">{freelance.period}</span>
+            </div>
+            <div className="sub">
+              {freelance.location} |{" "}
+              <a href="https://chongscam.vn/" target="_blank" rel="noreferrer">
+                chongscam.vn
+              </a>{" "}
+              — {freelance.product.replace("chongscam.vn — ", "")}
+            </div>
+            <ul>
+              {freelance.bullets.map((bullet) => (
+                <li key={bullet}>{renderBullet(bullet)}</li>
+              ))}
+            </ul>
+          </div>
+
+          <h2>{sections.projects}</h2>
+          {projects.map((project) => (
+            <div className="item" key={project.id}>
+              <div className="row">
+                <span className="t">{project.title}</span>
+                <span className="d">{project.period}</span>
               </div>
-              <p className="meta">
-                {freelance.location} |{" "}
-                <a href="https://chongscam.vn/" target="_blank" rel="noreferrer">
-                  chongscam.vn
-                </a>{" "}
-                — {freelance.product.replace("chongscam.vn — ", "")}
-              </p>
+              <div className="sub">
+                {project.type} · <span className="stack">{project.tech}</span>
+                {project.links?.length ? (
+                  <>
+                    {" | "}
+                    {project.links.map((link, index) => (
+                      <Fragment key={link.label}>
+                        <a href={link.href} target="_blank" rel="noreferrer">
+                          {link.label}
+                        </a>
+                        {index < project.links.length - 1 ? " | " : null}
+                      </Fragment>
+                    ))}
+                  </>
+                ) : null}
+              </div>
+              {project.meta ? <div className="meta">{project.meta}</div> : null}
               <ul>
-                {freelance.bullets.map((bullet) => (
-                  <li key={bullet}>{bullet}</li>
+                {project.bullets.map((bullet) => (
+                  <li key={bullet}>{renderBullet(bullet)}</li>
                 ))}
               </ul>
-            </article>
-          </section>
-
-          <section>
-            <h2>{sections.projects.toUpperCase()}</h2>
-            {projects.map((project) => (
-              <article key={project.id} className="entry">
-                <div className="heading">
-                  <h3>{project.title}</h3>
-                  <time>{project.period}</time>
-                </div>
-                <p className="meta">
-                  {project.type} • {project.tech}
-                  {project.links?.length ? (
-                    <>
-                      {" | "}
-                      {project.links.map((link, index) => (
-                        <span key={link.label}>
-                          <a href={link.href} target="_blank" rel="noreferrer">
-                            {link.label}
-                          </a>
-                          {index < project.links.length - 1 ? " | " : null}
-                        </span>
-                      ))}
-                    </>
-                  ) : null}
-                </p>
-                {project.meta ? <p className="meta">{project.meta}</p> : null}
-                <ul>
-                  {project.bullets.map((bullet) => (
-                    <li key={bullet}>{bullet}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </section>
-
-          <section className="skills">
-            <h2>{sections.skills.toUpperCase()}</h2>
-            <div className="skills-grid">
-              {skills.map((group) => (
-                <p key={group.category}>
-                  <strong>{group.category}:</strong>{" "}
-                  {group.items.map((item, index) => (
-                    <span key={item}>
-                      {item}
-                      {index < group.items.length - 1 ? ", " : ""}
-                    </span>
-                  ))}
-                </p>
-              ))}
             </div>
-          </section>
+          ))}
 
-          <section>
-            <h2>{sections.education.toUpperCase()}</h2>
-            <div className="heading">
-              <h3>{education.institution}</h3>
-              <time>{education.period}</time>
-            </div>
-            <p>
-              {education.degree} · GPA: {education.gpa} · {education.graduationNote}
-            </p>
-          </section>
+          <h2>{sections.education}</h2>
+          <div className="row">
+            <span className="t">{education.institution}</span>
+            <span className="d">{education.period}</span>
+          </div>
+          <p>
+            {education.degree} · GPA: {education.gpa} · {education.graduationNote}
+          </p>
         </motion.main>
       </motion.div>
 

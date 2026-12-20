@@ -62,7 +62,7 @@ export const projects = [
     title: "EV Charging Orchestration Platform",
     type: "Capstone Project (Individual)",
     tech: "NestJS, Next.js, TypeScript, PostgreSQL, RabbitMQ",
-    meta: "8 services • 124 REST endpoints • 69 entities • 359 backend tests (85.54% coverage on session-service domain layer) • 5 GitHub Actions workflows • deployed on Render",
+    meta: "8 services · 124 REST endpoints · 69 entities · 359 backend tests (85.54% coverage on session-service domain layer) · 5 GitHub Actions workflows · deployed on Render",
     links: [
       { label: "GitHub", href: "https://github.com/Victor-201/ev-charging-orchestration-platform" },
       { label: "Admin Demo", href: "https://victor-ev-admin.pages.dev" },
