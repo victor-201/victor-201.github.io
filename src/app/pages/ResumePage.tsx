@@ -18,16 +18,6 @@ const FALL_DURATION = 3.2;
 const SWAY_AMPLITUDE = 0.7;
 const SWAY_DURATION = 14;
 
-// Mirrors the supplied resume HTML: which comma-separated items are emphasised.
-const skillEmphasis: Record<string, number> = {
-  Languages: 3,
-  Frontend: 2,
-  Backend: 5,
-  "Databases & Messaging": 1,
-  "DevOps & Testing": 4,
-  Architecture: 0,
-};
-
 export default function ResumePage() {
   const { t } = useLocale();
   const [footerOverlap, setFooterOverlap] = useState(0);
@@ -153,6 +143,24 @@ export default function ResumePage() {
       </>
     );
   };
+
+  // Render a skills group matching the HTML: category .l, then spans .s/.w
+  const renderSkillsGroup = (group) => (
+    <Fragment key={group.category}>
+      <div className="l">{group.category}</div>
+      <div>
+        {group.items.map((item, index) => (
+          <span
+            key={item}
+            className={index === 0 ? "s" : "w"}
+          >
+            {item}
+            {index < group.items.length - 1 ? ", " : ""}
+          </span>
+        ))}
+      </div>
+    </Fragment>
+  );
 
   return (
     <div className="resume-page-wrapper relative min-h-screen bg-transparent pb-24 pt-[100px] print:min-h-0 print:bg-white print:p-0">
@@ -315,6 +323,15 @@ export default function ResumePage() {
             box-shadow: none;
             border-radius: 0;
           }
+          .cv-doc h1,
+          .cv-doc .role,
+          .cv-doc h2,
+          .cv-doc .skills .l,
+          .cv-doc .row .t {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            font-weight: 700 !important;
+          }
         }
         @media (prefers-reduced-motion: reduce) {
           .cv-fall-path, .cv-doc { animation: none !important; transform: none !important; }
@@ -354,24 +371,9 @@ export default function ResumePage() {
           <h2>Professional Summary</h2>
           <p className="sum">{personal.bio}</p>
 
-          <h2>{sections.skills}</h2>
+          <h2>Technical Skills</h2>
           <div className="skills">
-            {skills.map((group) => {
-              const emphasis = skillEmphasis[group.category] ?? 0;
-              return (
-                <Fragment key={group.category}>
-                  <div className="l">{group.category}</div>
-                  <div>
-                    {group.items.map((item, index) => (
-                      <Fragment key={item}>
-                        {index > 0 ? ", " : null}
-                        <span className={index < emphasis ? "s" : "w"}>{item}</span>
-                      </Fragment>
-                    ))}
-                  </div>
-                </Fragment>
-              );
-            })}
+            {skills.map(renderSkillsGroup)}
           </div>
 
           <h2>{sections.freelance}</h2>
@@ -407,12 +409,12 @@ export default function ResumePage() {
                   <>
                     {" | "}
                     {project.links.map((link, index) => (
-                      <Fragment key={link.label}>
+                      <span key={link.label}>
                         <a href={link.href} target="_blank" rel="noreferrer">
                           {link.label}
                         </a>
                         {index < project.links.length - 1 ? " | " : null}
-                      </Fragment>
+                      </span>
                     ))}
                   </>
                 ) : null}
