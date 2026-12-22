@@ -82,14 +82,14 @@ const BotMarkdown = ({ content }: { content: string }) => (
   <div
     className={cn(
       "prose prose-sm dark:prose-invert max-w-none break-words",
-      "prose-p:my-1 prose-p:leading-relaxed text-[13px] font-normal text-zinc-200",
-      "prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-li:text-zinc-300",
-      "prose-strong:font-medium prose-strong:text-white",
-      "prose-a:text-white prose-a:underline prose-a:underline-offset-4 prose-a:decoration-white/40 hover:prose-a:decoration-white prose-a:font-medium",
-      "prose-code:bg-white/[0.08] prose-code:border prose-code:border-white/10 prose-code:text-zinc-200 prose-code:rounded prose-code:px-1.5 prose-code:py-0.5 prose-code:text-xs prose-code:font-mono",
-      "prose-pre:bg-black/60 prose-pre:border prose-pre:border-white/10 prose-pre:rounded-xl prose-pre:text-xs prose-pre:p-3 prose-pre:text-zinc-200",
-      "prose-h1:text-sm prose-h2:text-sm prose-h3:text-xs prose-h4:text-xs prose-headings:font-medium prose-headings:text-white",
-      "prose-blockquote:border-l-white/20 prose-blockquote:text-zinc-400 prose-blockquote:italic"
+      "prose-p:my-1 prose-p:leading-relaxed text-[13px] font-normal text-foreground dark:text-zinc-200",
+      "prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-li:text-foreground dark:prose-li:text-zinc-300",
+      "prose-strong:font-medium prose-strong:text-foreground dark:prose-strong:text-white",
+      "prose-a:text-primary dark:prose-a:text-white prose-a:underline prose-a:underline-offset-4 prose-a:decoration-primary/40 dark:prose-a:decoration-white/40 hover:prose-a:decoration-primary dark:hover:prose-a:decoration-white prose-a:font-medium",
+      "prose-code:bg-muted dark:prose-code:bg-white/[0.08] prose-code:border prose-code:border-border dark:prose-code:border-white/10 prose-code:text-foreground dark:prose-code:text-zinc-200 prose-code:rounded prose-code:px-1.5 prose-code:py-0.5 prose-code:text-xs prose-code:font-mono",
+      "prose-pre:bg-muted dark:prose-pre:bg-black/60 prose-pre:border prose-pre:border-border dark:prose-pre:border-white/10 prose-pre:rounded-xl prose-pre:text-xs prose-pre:p-3 prose-pre:text-foreground dark:prose-pre:text-zinc-200",
+      "prose-h1:text-sm prose-h2:text-sm prose-h3:text-xs prose-h4:text-xs prose-headings:font-medium prose-headings:text-foreground dark:prose-headings:text-white",
+      "prose-blockquote:border-l-border dark:prose-blockquote:border-l-white/20 prose-blockquote:text-muted-foreground dark:prose-blockquote:text-zinc-400 prose-blockquote:italic"
     )}
   >
     <ReactMarkdown
@@ -100,7 +100,7 @@ const BotMarkdown = ({ content }: { content: string }) => (
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-white underline underline-offset-4 decoration-white/40 hover:decoration-white transition-colors"
+            className="inline-flex items-center gap-1 text-primary dark:text-white underline underline-offset-4 decoration-primary/40 dark:decoration-white/40 hover:decoration-primary dark:hover:decoration-white transition-colors"
           >
             {children}
             <ExternalLink className="w-3 h-3 inline opacity-70" />
@@ -151,16 +151,16 @@ const BotBubble = ({
       className="flex items-start gap-2.5 max-w-[92%] mb-3.5"
     >
       {/* Bot Avatar */}
-      <div className="w-7 h-7 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0 mt-0.5 text-zinc-200">
-        <VictorBotIcon size={14} className="text-zinc-200" />
+      <div className="w-7 h-7 rounded-full bg-muted border border-border flex items-center justify-center shrink-0 mt-0.5 dark:bg-white/[0.05] dark:border-white/10">
+        <VictorBotIcon size={14} />
       </div>
 
       <div className="flex-1 min-w-0">
         {/* Meta row */}
         <div className="flex items-center gap-1.5 mb-1 pl-0.5">
-          <span className="font-medium text-[11px] text-zinc-400 tracking-tight">VictorBot</span>
-          <span className="text-[9px] text-zinc-600 font-mono px-1 rounded border border-white/10 bg-white/[0.03]">AI</span>
-          <span className="text-[10px] text-zinc-600 font-mono">
+          <span className="font-medium text-[11px] text-muted-foreground dark:text-zinc-400 tracking-tight">VictorBot</span>
+          <span className="text-[9px] text-muted-foreground dark:text-zinc-600 font-mono px-1 rounded border border-border bg-muted/60 dark:border-white/10 dark:bg-white/[0.03]">AI</span>
+          <span className="text-[10px] text-muted-foreground dark:text-zinc-600 font-mono">
             {msg.timestamp.toLocaleTimeString(locale === "en" ? "en-US" : "vi-VN", {
               hour: "2-digit",
               minute: "2-digit",
@@ -169,10 +169,10 @@ const BotBubble = ({
         </div>
 
         {/* Bubble */}
-        <div className="rounded-2xl rounded-tl-xs px-3.5 py-2.5 bg-white/[0.03] border border-white/[0.07] text-zinc-200 text-[13px] backdrop-blur-xs">
+        <div className="rounded-2xl rounded-tl-xs px-3.5 py-2.5 bg-card/80 border border-border text-foreground text-[13px] backdrop-blur-xs dark:bg-white/[0.03] dark:border-white/[0.07] dark:text-zinc-200">
           <BotMarkdown content={msg.text} />
           {isStreaming && (
-            <span className="inline-block w-1.5 h-3.5 bg-white/70 ml-1 animate-pulse align-middle rounded-xs" />
+            <span className="inline-block w-1.5 h-3.5 bg-foreground/70 dark:bg-white/70 ml-1 animate-pulse align-middle rounded-xs" />
           )}
         </div>
 
@@ -180,9 +180,9 @@ const BotBubble = ({
         {showCVButton && (
           <button
             onClick={handleCVDownload}
-            className="mt-2.5 inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 hover:border-white/30 text-white text-xs font-medium px-3.5 py-2 rounded-xl transition-all cursor-pointer"
+            className="mt-2.5 inline-flex items-center gap-2 bg-primary hover:bg-primary/90 border border-primary/25 text-primary-foreground text-xs font-medium px-3.5 py-2 rounded-xl transition-all cursor-pointer dark:bg-white/10 dark:hover:bg-white/15 dark:border-white/15 dark:text-white"
           >
-            <Download className="w-3.5 h-3.5 text-zinc-300" />
+            <Download className="w-3.5 h-3.5 opacity-80" />
             <span>{t("chat", "downloadCV")} — {t("chat", "cvFileName")}</span>
           </button>
         )}
@@ -194,7 +194,7 @@ const BotBubble = ({
               <button
                 key={i}
                 onClick={() => window.open(link.url, "_blank", "noopener noreferrer")}
-                className="inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 dark:text-zinc-300 dark:hover:text-white underline underline-offset-4 decoration-primary/40 hover:decoration-primary dark:decoration-white/30 dark:hover:decoration-white transition-all cursor-pointer"
               >
                 <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
                 <span>{link.label}</span>
@@ -210,7 +210,7 @@ const BotBubble = ({
               <button
                 key={i}
                 onClick={() => onChipClick(chip.value)}
-                className="text-xs px-3 py-1.5 rounded-full border border-white/10 hover:border-white/30 bg-white/[0.03] hover:bg-white/[0.08] text-zinc-300 hover:text-white transition-all cursor-pointer backdrop-blur-xs active:scale-95"
+                className="text-xs px-3 py-1.5 rounded-full border border-border hover:border-primary/40 bg-background/60 hover:bg-muted text-foreground transition-all cursor-pointer backdrop-blur-xs active:scale-95 dark:border-white/10 dark:hover:border-white/30 dark:bg-white/[0.03] dark:hover:bg-white/[0.08] dark:text-zinc-300 dark:hover:text-white"
               >
                 {chip.label}
               </button>
@@ -222,7 +222,7 @@ const BotBubble = ({
         {isLast && msg.text.includes(t("chat", "errorNotice")) && onRetry && (
           <button
             onClick={onRetry}
-            className="mt-2 inline-flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white underline underline-offset-2 transition-colors cursor-pointer"
+            className="mt-2 inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 dark:text-zinc-300 dark:hover:text-white underline underline-offset-2 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             <span>{t("chat", "retry")}</span>
@@ -243,10 +243,10 @@ const UserBubble = ({ msg }: { msg: BotMessage }) => {
       transition={{ duration: 0.2, ease: "easeOut" }}
       className="flex flex-col items-end ml-auto max-w-[85%] mb-3.5"
     >
-      <div className="rounded-2xl rounded-tr-xs px-4 py-2.5 bg-white/10 border border-white/15 text-white text-[13px] leading-relaxed whitespace-pre-wrap break-words font-normal">
+      <div className="rounded-2xl rounded-tr-xs px-4 py-2.5 bg-primary border border-primary/25 text-primary-foreground text-[13px] leading-relaxed whitespace-pre-wrap break-words font-normal dark:bg-white/10 dark:border-white/15 dark:text-white">
         {msg.text}
       </div>
-      <span className="text-[10px] text-zinc-600 mt-1 pr-1 font-mono">
+      <span className="text-[10px] text-muted-foreground dark:text-zinc-600 mt-1 pr-1 font-mono">
         {msg.timestamp.toLocaleTimeString(locale === "en" ? "en-US" : "vi-VN", {
           hour: "2-digit",
           minute: "2-digit",
@@ -266,15 +266,15 @@ const TypingBubble = () => {
       exit={{ opacity: 0, x: -8 }}
       className="flex items-center gap-2 ml-1 mb-3"
     >
-      <div className="w-6 h-6 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center text-zinc-300">
-        <VictorBotIcon size={12} className="text-zinc-300" />
+      <div className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center dark:bg-white/[0.05] dark:border-white/10">
+        <VictorBotIcon size={12} />
       </div>
-      <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.07]">
-        <span className="w-1.5 h-1.5 bg-zinc-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
-        <span className="w-1.5 h-1.5 bg-zinc-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
-        <span className="w-1.5 h-1.5 bg-zinc-400 rounded-full animate-bounce" />
+      <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-card/80 border border-border dark:bg-white/[0.03] dark:border-white/[0.07]">
+        <span className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce [animation-delay:-0.3s] dark:bg-zinc-400" />
+        <span className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce [animation-delay:-0.15s] dark:bg-zinc-400" />
+        <span className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce dark:bg-zinc-400" />
       </div>
-      <span className="text-[10px] text-zinc-500 font-mono">{t("chat", "typing")}</span>
+      <span className="text-[10px] text-muted-foreground dark:text-zinc-500 font-mono">{t("chat", "typing")}</span>
     </motion.div>
   );
 };
@@ -655,9 +655,12 @@ export const OnlineUsers = () => {
               whileTap={{ scale: 0.92 }}
               className={cn(
                 "w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center relative cursor-pointer",
-                "bg-[#070a14]/92 hover:bg-[#0e1428]/95 text-white",
-                "border border-white/20 hover:border-white/35 backdrop-blur-2xl",
-                "shadow-[0_12px_36px_rgba(0,0,0,0.7),0_0_24px_rgba(255,255,255,0.06),inset_0_1px_1px_rgba(255,255,255,0.2)]",
+                "bg-primary hover:bg-primary/90 text-primary-foreground",
+                "border border-primary/25 hover:border-primary/40 backdrop-blur-2xl",
+                "shadow-[0_12px_36px_rgba(0,0,0,0.2),0_0_24px_rgba(255,255,255,0.06),inset_0_1px_1px_rgba(255,255,255,0.2)]",
+                "dark:bg-[#070a14]/92 dark:hover:bg-[#0e1428]/95 dark:text-white",
+                "dark:border-white/20 dark:hover:border-white/35",
+                "dark:shadow-[0_12px_36px_rgba(0,0,0,0.7),0_0_24px_rgba(255,255,255,0.06),inset_0_1px_1px_rgba(255,255,255,0.2)]",
                 "transition-colors duration-200"
               )}
             >
@@ -666,12 +669,12 @@ export const OnlineUsers = () => {
               {/* Online green indicator dot */}
               <span className="absolute top-0.5 right-0.5 flex h-3.5 w-3.5 pointer-events-none">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400 border-2 border-[#070a14] shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400 border-2 border-background dark:border-[#070a14] shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
               </span>
 
               {/* Unread badge */}
               {unreads > 0 && (
-                <span className="absolute -top-1.5 -left-1.5 flex h-5 min-w-5 px-1.5 items-center justify-center rounded-full text-[10px] font-bold bg-white text-black shadow-md border border-black/10">
+                <span className="absolute -top-1.5 -left-1.5 flex h-5 min-w-5 px-1.5 items-center justify-center rounded-full text-[10px] font-bold bg-primary text-primary-foreground dark:bg-white dark:text-black shadow-md border border-black/10">
                   {unreads > 9 ? "9+" : unreads}
                 </span>
               )}
@@ -688,10 +691,12 @@ export const OnlineUsers = () => {
                 "w-[360px] sm:w-[400px] max-w-[calc(100vw-28px)]",
                 "h-[540px]",
                 "flex flex-col rounded-2xl overflow-clip",
-                "bg-[#05070e]/96 backdrop-blur-2xl",
-                "border border-white/[0.12]",
-                "shadow-[0_24px_64px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.05),inset_0_1px_0_rgba(255,255,255,0.06)]",
-                "text-zinc-200 relative"
+                "bg-background/96 backdrop-blur-2xl",
+                "border border-border",
+                "shadow-[0_24px_64px_rgba(0,0,0,0.18),0_0_0_1px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.5)]",
+                "text-foreground relative",
+                "dark:bg-[#05070e]/96 dark:border-white/[0.12] dark:text-zinc-200",
+                "dark:shadow-[0_24px_64px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.05),inset_0_1px_0_rgba(255,255,255,0.06)]"
               )}
               role="dialog"
               aria-label={t("chat", "triggerTooltip")}
@@ -760,17 +765,17 @@ export const OnlineUsers = () => {
             />
 
             {/* Header */}
-            <div className="relative z-10 h-[52px] px-4 flex items-center justify-between border-b border-white/[0.07] bg-white/[0.015] shrink-0">
+            <div className="relative z-10 h-[52px] px-4 flex items-center justify-between border-b border-border bg-muted/40 dark:border-white/[0.07] dark:bg-white/[0.015] shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center">
-                  <VictorBotIcon size={14} className="text-zinc-200" />
+                <div className="w-7 h-7 rounded-full bg-muted border border-border flex items-center justify-center dark:bg-white/[0.06] dark:border-white/10">
+                  <VictorBotIcon size={14} />
                 </div>
                 <div className="flex flex-col">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-white tracking-tight">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-foreground tracking-tight dark:text-white">
                     <span>VictorBot</span>
-                    <span className="text-[9px] text-zinc-500 font-mono px-1 rounded border border-white/10 bg-white/[0.03]">AI</span>
+                    <span className="text-[9px] text-muted-foreground font-mono px-1 rounded border border-border bg-background/70 dark:text-zinc-500 dark:border-white/10 dark:bg-white/[0.03]">AI</span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[10px] text-zinc-500">
+                  <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground dark:text-zinc-500">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/90 shadow-[0_0_5px_rgba(52,211,153,0.7)]" />
                     <span>{t("chat", "onlineStatus")}</span>
                   </div>
@@ -783,7 +788,7 @@ export const OnlineUsers = () => {
                     onClick={handleClear}
                     title={t("chat", "clearChat")}
                     aria-label={t("chat", "clearChat")}
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
+                    className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer dark:text-zinc-500 dark:hover:text-white dark:hover:bg-white/[0.06]"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -792,7 +797,7 @@ export const OnlineUsers = () => {
                   onClick={() => setIsOpen(false)}
                   title={t("chat", "close") || "Close"}
                   aria-label="Close"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted active:scale-95 transition-all cursor-pointer dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/10"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -838,7 +843,7 @@ export const OnlineUsers = () => {
                     exit={{ opacity: 0, y: 8, scale: 0.95 }}
                     transition={{ duration: 0.15, ease: "easeOut" }}
                     onClick={() => scrollToBottom(true)}
-                    className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0a0d15]/95 hover:bg-[#111520] border border-white/15 text-white text-xs cursor-pointer backdrop-blur-md transition-colors"
+                    className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background/95 hover:bg-muted border border-border text-foreground text-xs cursor-pointer backdrop-blur-md transition-colors dark:bg-[#0a0d15]/95 dark:hover:bg-[#111520] dark:border-white/15 dark:text-white"
                   >
                     {unreads > 0 ? (
                       <><span>{unreads} {t("chat", "newMessages")}</span><ArrowDown className="w-3.5 h-3.5" /></>
@@ -851,14 +856,14 @@ export const OnlineUsers = () => {
             </div>
 
             {/* Input bar */}
-            <div className="relative z-10 shrink-0 p-3 pt-2 bg-black/50 border-t border-white/[0.07] backdrop-blur-md">
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 focus-within:border-white/25 focus-within:bg-white/[0.06] transition-all p-1 pl-3.5 flex items-center gap-2">
+            <div className="relative z-10 shrink-0 p-3 pt-2 bg-muted/40 border-t border-border backdrop-blur-md dark:bg-black/50 dark:border-white/[0.07]">
+              <div className="rounded-xl bg-background border border-border focus-within:border-primary/50 focus-within:bg-card transition-all p-1 pl-3.5 flex items-center gap-2 dark:bg-white/[0.04] dark:border-white/10 dark:focus-within:border-white/25 dark:focus-within:bg-white/[0.06]">
                 <input
                   ref={inputRef}
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && sendMessage(inputValue)}
-                  className="flex-1 bg-transparent border-none outline-none text-sm text-white placeholder:text-zinc-500/70 min-w-0"
+                  className="flex-1 bg-transparent border-none outline-none text-sm text-foreground placeholder:text-muted-foreground min-w-0 dark:text-white dark:placeholder:text-zinc-500/70"
                   placeholder={t("chat", "inputPlaceholder")}
                   autoComplete="off"
                   readOnly={isTyping}
@@ -868,7 +873,7 @@ export const OnlineUsers = () => {
                   size="icon"
                   variant="ghost"
                   aria-label={t("chat", "sendButton")}
-                  className="h-8 w-8 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/25 text-white shrink-0 cursor-pointer disabled:opacity-20 disabled:pointer-events-none transition-all border border-white/10"
+                  className="h-8 w-8 rounded-lg bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground shrink-0 cursor-pointer disabled:opacity-20 disabled:pointer-events-none transition-all border border-primary/25 dark:bg-white/10 dark:hover:bg-white/20 dark:active:bg-white/25 dark:text-white dark:border-white/10"
                   onClick={() => sendMessage(inputValue)}
                   disabled={!inputValue.trim() || isTyping}
                 >
