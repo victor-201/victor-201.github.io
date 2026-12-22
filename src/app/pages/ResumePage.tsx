@@ -145,7 +145,7 @@ export default function ResumePage() {
   };
 
   // Render a skills group matching the HTML: category .l, then spans .s/.w
-  const renderSkillsGroup = (group) => (
+  const renderSkillsGroup = (group: (typeof skills)[number]) => (
     <Fragment key={group.category}>
       <div className="l">{group.category}</div>
       <div>
@@ -191,14 +191,16 @@ export default function ResumePage() {
           font-family: "Liberation Sans", Helvetica, Arial, sans-serif;
           font-size: 9.2pt;
           line-height: 12.4pt;
-          box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+          /* globals.css sets body { font-weight: 800 }; reset so only bold headings/roles are bold. */
+          font-weight: 400;
+          font-synthesis: none;
           position: relative;
           overflow: hidden;
-          border-radius: 2px;
         }
         .cv-doc a {
           color: #1a3c8f;
           text-decoration: none;
+          font-weight: inherit;
         }
         .cv-doc a:focus-visible {
           outline: 2px solid #1a3c8f;
