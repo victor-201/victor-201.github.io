@@ -452,7 +452,7 @@ export default function ResumePage() {
           }}
           onPointerEnter={() => downloadScramble.current?.play()}
           aria-label={t("common", "resume.downloadResume")}
-          className="cursor-can-hover inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-zinc-950/90 p-3 text-sm font-medium text-white shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all hover:border-[#24364b]/60 hover:bg-zinc-900 active:scale-95 sm:px-5 sm:py-3"
+          className="cursor-can-hover inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary/20 bg-primary p-3 text-sm font-medium text-primary-foreground shadow-[0_12px_40px_rgba(0,0,0,0.25)] backdrop-blur-xl transition-all hover:bg-primary/90 active:scale-95 sm:px-5 sm:py-3"
           title={t("common", "resume.downloadResume")}
         >
           <Download className="h-4 w-4" />
