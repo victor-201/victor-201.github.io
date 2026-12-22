@@ -661,7 +661,7 @@ export const OnlineUsers = () => {
                 "transition-colors duration-200"
               )}
             >
-              <VictorBotIcon size={24} className="text-zinc-100" />
+              <VictorBotIcon size={32} />
 
               {/* Online green indicator dot */}
               <span className="absolute top-0.5 right-0.5 flex h-3.5 w-3.5 pointer-events-none">

@@ -5,7 +5,8 @@
  */
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { AlertCircle, RefreshCw, Bot } from "lucide-react";
+import { AlertCircle, RefreshCw } from "lucide-react";
+import { VictorBotIcon } from "@/components/realtime/victor-bot-icon";
 import { cn } from "@/lib/utils";
 import type { ChatMessage } from "@/hooks/useChat";
 
@@ -27,8 +28,8 @@ export function MessageBubble({ message, onRetry }: Props) {
             You
           </div>
         ) : (
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#5865f2] to-[#7289da] flex items-center justify-center shadow-sm">
-            <Bot className="w-4 h-4 text-white" />
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#5865f2] to-[#7289da] flex items-center justify-center shadow-sm overflow-hidden">
+            <VictorBotIcon size={20} />
           </div>
         )}
       </div>
