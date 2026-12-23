@@ -11,17 +11,17 @@ const BUTTONS = [
   {
     name: "Facebook",
     href: config.social.facebook,
-    icon: <SiFacebook size={"24"} color={"#fff"} />,
+    icon: <SiFacebook size={24} />,
   },
   {
     name: "Instagram",
     href: config.social.instagram,
-    icon: <SiInstagram size={"24"} color={"#fff"} />,
+    icon: <SiInstagram size={24} />,
   },
   {
     name: "Github",
     href: config.social.github,
-    icon: <SiGithub size={"24"} color={"#fff"} />,
+    icon: <SiGithub size={24} />,
   },
 ];
 
@@ -29,11 +29,24 @@ const SocialMediaButtons = () => {
   const ref = useRef<HTMLDivElement>(null);
   const show = useInView(ref, { once: true });
   return (
-    <div ref={ref} className="z-10">
+    <div ref={ref} className="z-10 flex items-center gap-4">
       {show &&
         BUTTONS.map((button) => (
-          <Link to={button.href} key={button.name} target="_blank">
-            <Button variant={"ghost"}>{button.icon}</Button>
+          <Link
+            to={button.href}
+            key={button.name}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={button.name}
+            className="inline-flex rounded-full"
+          >
+            <Button
+              variant="ghost"
+              size="icon"
+              className="rounded-full text-foreground dark:text-white"
+            >
+              {button.icon}
+            </Button>
           </Link>
         ))}
     </div>

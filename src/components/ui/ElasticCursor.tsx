@@ -137,17 +137,21 @@ function ElasticCursor() {
       const hoverTarget = getHoverTarget(el);
       if (hoverTarget) {
         const rect = hoverTarget.getBoundingClientRect();
+        const isCircle =
+          hoverTarget.classList.contains("rounded-full") &&
+          Math.abs(rect.width - rect.height) <= 2;
+        const circleDiameter = Math.max(rect.width, rect.height) + 20;
         setIsHovering(true);
         gsap.to(jellyRef.current, {
           rotate: 0,
           duration: 0,
         });
         gsap.to(jellyRef.current, {
-          width: rect.width + 20,
-          height: rect.height + 20,
+          width: isCircle ? circleDiameter : rect.width + 20,
+          height: isCircle ? circleDiameter : rect.height + 20,
           x: rect.left + rect.width / 2,
           y: rect.top + rect.height / 2,
-          borderRadius: 10,
+          borderRadius: isCircle ? 50 : 10,
           duration: 1.5,
           ease: "elastic.out(1, 0.3)",
         });
