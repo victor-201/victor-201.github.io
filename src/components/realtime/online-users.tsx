@@ -85,7 +85,7 @@ const BotMarkdown = ({ content }: { content: string }) => (
       "prose-p:my-1 prose-p:leading-relaxed text-[13px] font-normal text-foreground dark:text-zinc-200",
       "prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-li:text-foreground dark:prose-li:text-zinc-300",
       "prose-strong:font-medium prose-strong:text-foreground dark:prose-strong:text-white",
-      "prose-a:text-sky-accent dark:prose-a:text-sky-300 prose-a:underline prose-a:underline-offset-4 prose-a:decoration-sky-accent/40 dark:prose-a:decoration-sky-300/40 hover:prose-a:decoration-sky-accent dark:hover:prose-a:decoration-sky-300 prose-a:font-medium",
+      "prose-a:text-primary dark:prose-a:text-white prose-a:underline prose-a:underline-offset-4 prose-a:decoration-primary/40 dark:prose-a:decoration-white/40 hover:prose-a:decoration-primary dark:hover:prose-a:decoration-white prose-a:font-medium",
       "prose-code:bg-muted dark:prose-code:bg-white/[0.08] prose-code:border prose-code:border-border dark:prose-code:border-white/10 prose-code:text-foreground dark:prose-code:text-zinc-200 prose-code:rounded prose-code:px-1.5 prose-code:py-0.5 prose-code:text-xs prose-code:font-mono",
       "prose-pre:bg-muted dark:prose-pre:bg-black/60 prose-pre:border prose-pre:border-border dark:prose-pre:border-white/10 prose-pre:rounded-xl prose-pre:text-xs prose-pre:p-3 prose-pre:text-foreground dark:prose-pre:text-zinc-200",
       "prose-h1:text-sm prose-h2:text-sm prose-h3:text-xs prose-h4:text-xs prose-headings:font-medium prose-headings:text-foreground dark:prose-headings:text-white",
@@ -100,7 +100,7 @@ const BotMarkdown = ({ content }: { content: string }) => (
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-sky-accent dark:text-sky-300 underline underline-offset-4 decoration-sky-accent/40 dark:decoration-sky-300/40 hover:decoration-sky-accent dark:hover:decoration-sky-300 transition-colors"
+            className="inline-flex items-center gap-1 text-primary dark:text-white underline underline-offset-4 decoration-primary/40 dark:decoration-white/40 hover:decoration-primary dark:hover:decoration-white transition-colors"
           >
             {children}
             <ExternalLink className="w-3 h-3 inline opacity-70" />
@@ -180,7 +180,7 @@ const BotBubble = ({
         {showCVButton && (
           <button
             onClick={handleCVDownload}
-            className="mt-2.5 inline-flex items-center gap-2 bg-sky-accent hover:bg-sky-accent/90 border border-sky-accent/25 text-sky-accent-foreground text-xs font-medium px-3.5 py-2 rounded-xl transition-all cursor-pointer dark:bg-white/10 dark:hover:bg-white/15 dark:border-white/15 dark:text-white"
+            className="mt-2.5 inline-flex items-center gap-2 bg-primary hover:bg-primary/90 border border-primary/25 text-primary-foreground text-xs font-medium px-3.5 py-2 rounded-xl transition-all cursor-pointer dark:bg-white/10 dark:hover:bg-white/15 dark:border-white/15 dark:text-white"
           >
             <Download className="w-3.5 h-3.5 opacity-80" />
             <span>{t("chat", "downloadCV")} — {t("chat", "cvFileName")}</span>
@@ -194,7 +194,7 @@ const BotBubble = ({
               <button
                 key={i}
                 onClick={() => window.open(link.url, "_blank", "noopener noreferrer")}
-                className="inline-flex items-center gap-1.5 text-xs text-sky-accent hover:text-sky-accent/80 dark:text-sky-300 dark:hover:text-sky-200 underline underline-offset-4 decoration-sky-accent/40 hover:decoration-sky-accent dark:decoration-sky-300/30 dark:hover:decoration-sky-300 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 dark:text-zinc-300 dark:hover:text-white underline underline-offset-4 decoration-primary/40 hover:decoration-primary dark:decoration-white/30 dark:hover:decoration-white transition-all cursor-pointer"
               >
                 <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
                 <span>{link.label}</span>
@@ -210,7 +210,7 @@ const BotBubble = ({
               <button
                 key={i}
                 onClick={() => onChipClick(chip.value)}
-                className="text-xs px-3 py-1.5 rounded-full border border-border hover:border-sky-accent/40 bg-background/60 hover:bg-muted text-foreground transition-all cursor-pointer backdrop-blur-xs active:scale-95 dark:border-white/10 dark:hover:border-sky-300/30 dark:bg-white/[0.03] dark:hover:bg-white/[0.08] dark:text-zinc-300 dark:hover:text-white"
+                className="text-xs px-3 py-1.5 rounded-full border border-border hover:border-primary/40 bg-background/60 hover:bg-muted text-foreground transition-all cursor-pointer backdrop-blur-xs active:scale-95 dark:border-white/10 dark:hover:border-white/30 dark:bg-white/[0.03] dark:hover:bg-white/[0.08] dark:text-zinc-300 dark:hover:text-white"
               >
                 {chip.label}
               </button>
@@ -222,7 +222,7 @@ const BotBubble = ({
         {isLast && msg.text.includes(t("chat", "errorNotice")) && onRetry && (
           <button
             onClick={onRetry}
-            className="mt-2 inline-flex items-center gap-1.5 text-xs text-sky-accent hover:text-sky-accent/80 dark:text-sky-300 dark:hover:text-sky-200 underline underline-offset-2 transition-colors cursor-pointer"
+            className="mt-2 inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 dark:text-zinc-300 dark:hover:text-white underline underline-offset-2 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             <span>{t("chat", "retry")}</span>
@@ -243,7 +243,7 @@ const UserBubble = ({ msg }: { msg: BotMessage }) => {
       transition={{ duration: 0.2, ease: "easeOut" }}
       className="flex flex-col items-end ml-auto max-w-[85%] mb-3.5"
     >
-      <div className="rounded-2xl rounded-tr-xs px-4 py-2.5 bg-sky-accent border border-sky-accent/25 text-sky-accent-foreground text-[13px] leading-relaxed whitespace-pre-wrap break-words font-normal dark:bg-sky-accent dark:border-sky-300/25 dark:text-sky-accent-foreground">
+      <div className="rounded-2xl rounded-tr-xs px-4 py-2.5 bg-primary border border-primary/25 text-primary-foreground text-[13px] leading-relaxed whitespace-pre-wrap break-words font-normal dark:bg-white/10 dark:border-white/15 dark:text-white">
         {msg.text}
       </div>
       <span className="text-[10px] text-muted-foreground dark:text-zinc-600 mt-1 pr-1 font-mono">
@@ -655,12 +655,12 @@ export const OnlineUsers = () => {
               whileTap={{ scale: 0.92 }}
               className={cn(
                 "w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center relative cursor-pointer",
-                "bg-sky-accent hover:bg-sky-accent/90 text-sky-accent-foreground",
-                "border border-sky-accent/25 hover:border-sky-accent/40 backdrop-blur-2xl",
-                "shadow-[0_12px_36px_rgba(14,165,233,0.35),0_0_24px_rgba(255,255,255,0.06),inset_0_1px_1px_rgba(255,255,255,0.2)]",
-                "dark:bg-sky-accent dark:hover:bg-sky-accent/90 dark:text-sky-accent-foreground",
-                "dark:border-sky-300/25 dark:hover:border-sky-300/40",
-                "dark:shadow-[0_12px_36px_rgba(14,165,233,0.4),0_0_24px_rgba(125,211,252,0.18),inset_0_1px_1px_rgba(255,255,255,0.2)]",
+                "bg-primary hover:bg-primary/90 text-primary-foreground",
+                "border border-primary/25 hover:border-primary/40 backdrop-blur-2xl",
+                "shadow-[0_12px_36px_rgba(0,0,0,0.2),0_0_24px_rgba(255,255,255,0.06),inset_0_1px_1px_rgba(255,255,255,0.2)]",
+                "dark:bg-[#070a14]/92 dark:hover:bg-[#0e1428]/95 dark:text-white",
+                "dark:border-white/20 dark:hover:border-white/35",
+                "dark:shadow-[0_12px_36px_rgba(0,0,0,0.7),0_0_24px_rgba(255,255,255,0.06),inset_0_1px_1px_rgba(255,255,255,0.2)]",
                 "transition-colors duration-200"
               )}
             >
@@ -669,12 +669,12 @@ export const OnlineUsers = () => {
               {/* Online green indicator dot */}
               <span className="absolute top-0.5 right-0.5 flex h-3.5 w-3.5 pointer-events-none">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400 border-2 border-background dark:border-sky-accent shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400 border-2 border-background dark:border-[#070a14] shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
               </span>
 
               {/* Unread badge */}
               {unreads > 0 && (
-                <span className="absolute -top-1.5 -left-1.5 flex h-5 min-w-5 px-1.5 items-center justify-center rounded-full text-[10px] font-bold bg-sky-accent text-sky-accent-foreground dark:bg-sky-300 dark:text-slate-950 shadow-md border border-black/10">
+                <span className="absolute -top-1.5 -left-1.5 flex h-5 min-w-5 px-1.5 items-center justify-center rounded-full text-[10px] font-bold bg-primary text-primary-foreground dark:bg-white dark:text-black shadow-md border border-black/10">
                   {unreads > 9 ? "9+" : unreads}
                 </span>
               )}
@@ -857,7 +857,7 @@ export const OnlineUsers = () => {
 
             {/* Input bar */}
             <div className="relative z-10 shrink-0 p-3 pt-2 bg-muted/40 border-t border-border backdrop-blur-md dark:bg-black/50 dark:border-white/[0.07]">
-              <div className="rounded-xl bg-background border border-border focus-within:border-sky-accent/50 focus-within:bg-card transition-all p-1 pl-3.5 flex items-center gap-2 dark:bg-white/[0.04] dark:border-white/10 dark:focus-within:border-sky-300/25 dark:focus-within:bg-white/[0.06]">
+              <div className="rounded-xl bg-background border border-border focus-within:border-primary/50 focus-within:bg-card transition-all p-1 pl-3.5 flex items-center gap-2 dark:bg-white/[0.04] dark:border-white/10 dark:focus-within:border-white/25 dark:focus-within:bg-white/[0.06]">
                 <input
                   ref={inputRef}
                   value={inputValue}
@@ -873,7 +873,7 @@ export const OnlineUsers = () => {
                   size="icon"
                   variant="ghost"
                   aria-label={t("chat", "sendButton")}
-                  className="h-8 w-8 rounded-lg bg-sky-accent hover:bg-sky-accent/90 active:bg-sky-accent/80 text-sky-accent-foreground shrink-0 cursor-pointer disabled:opacity-20 disabled:pointer-events-none transition-all border border-sky-accent/25 dark:bg-sky-accent dark:hover:bg-sky-accent/90 dark:active:bg-sky-accent/80 dark:text-sky-accent-foreground dark:border-sky-300/25"
+                  className="h-8 w-8 rounded-lg bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground shrink-0 cursor-pointer disabled:opacity-20 disabled:pointer-events-none transition-all border border-primary/25 dark:bg-white/10 dark:hover:bg-white/20 dark:active:bg-white/25 dark:text-white dark:border-white/10"
                   onClick={() => sendMessage(inputValue)}
                   disabled={!inputValue.trim() || isTyping}
                 >

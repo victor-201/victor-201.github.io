@@ -1,4 +1,4 @@
-﻿import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { Download } from "lucide-react";
 import { useLocale } from "@/locales/use-locale";
@@ -452,7 +452,7 @@ export default function ResumePage() {
           }}
           onPointerEnter={() => downloadScramble.current?.play()}
           aria-label={t("common", "resume.downloadResume")}
-          className="cursor-can-hover inline-flex cursor-pointer items-center gap-2 rounded-full border border-sky-accent/25 bg-sky-accent p-3 text-sm font-medium text-sky-accent-foreground shadow-[0_12px_40px_rgba(14,165,233,0.28)] backdrop-blur-xl transition-all hover:bg-sky-accent/90 active:scale-95 sm:px-5 sm:py-3"
+          className="cursor-can-hover inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary/20 bg-primary p-3 text-sm font-medium text-primary-foreground shadow-[0_12px_40px_rgba(0,0,0,0.25)] backdrop-blur-xl transition-all hover:bg-primary/90 active:scale-95 sm:px-5 sm:py-3"
           title={t("common", "resume.downloadResume")}
         >
           <Download className="h-4 w-4" />

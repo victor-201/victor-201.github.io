@@ -13,9 +13,6 @@
   --color-popover-foreground: hsl(var(--popover-foreground));
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
-  /* Sky/cloud accent for the resume CTA and chatbox, tuned to the site sky backdrop. */
-  --color-sky-accent: hsl(var(--sky-accent));
-  --color-sky-accent-foreground: hsl(var(--sky-accent-foreground));
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
   --color-muted: hsl(var(--muted));
@@ -51,10 +48,8 @@
     --card-foreground: 213 52% 15%;
     --popover: 0 0% 100%;
     --popover-foreground: 213 52% 15%;
-    --primary: 209 72% 30%;
+    --primary: 0 0% 0%;
     --primary-foreground: 0 0% 100%;
-    --sky-accent: 190.7 100% 62.5%;
-    --sky-accent-foreground: 213 52% 15%;
     --secondary: 205 60% 94%;
     --secondary-foreground: 213 52% 18%;
     --muted: 205 60% 94%;
@@ -85,8 +80,6 @@
     --popover-foreground: 210 40% 98%;
     --primary: 210 40% 98%;
     --primary-foreground: 222.2 47.4% 11.2%;
-    --sky-accent: 190.7 100% 62.5%;
-    --sky-accent-foreground: 222.2 47.4% 11.2%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
