@@ -53,8 +53,8 @@
     --popover-foreground: 213 52% 15%;
     --primary: 209 72% 30%;
     --primary-foreground: 0 0% 100%;
-    --sky-accent: 199 89% 37%;
-    --sky-accent-foreground: 0 0% 100%;
+    --sky-accent: 190.7 100% 62.5%;
+    --sky-accent-foreground: 213 52% 15%;
     --secondary: 205 60% 94%;
     --secondary-foreground: 213 52% 18%;
     --muted: 205 60% 94%;
@@ -85,8 +85,8 @@
     --popover-foreground: 210 40% 98%;
     --primary: 210 40% 98%;
     --primary-foreground: 222.2 47.4% 11.2%;
-    --sky-accent: 199 89% 37%;
-    --sky-accent-foreground: 0 0% 100%;
+    --sky-accent: 190.7 100% 62.5%;
+    --sky-accent-foreground: 222.2 47.4% 11.2%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
